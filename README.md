@@ -31,3 +31,5 @@ The CMS is a small single-editor content store, with up to 999 populated data ro
 
 - About visibility: in Admin > 프로필 / 경력 편집, independently toggle Experience and Education and save. Flags are saved as PROFILE keys show_experience and show_education (missing = OFF). Currently stays visible; hidden sections are excluded from the public CMS payload and built static profile JSON.
 - Main, project detail and About share a fixed footer clock using Asia/Seoul (KST).
+
+- Admin > 프로필 / 경력 편집 > 메인 섹션 / Contact 설정: edit homepage section headings and optional links, plus the header Contact label and URL. The header navigation anchors and project categories remain unchanged. Empty Contact URL falls back to the profile email; blank section link disables linking.

@@ -9,6 +9,17 @@ const Portfolio = (() => {
   function safeUrl(value) {
     try { const u = new URL(value); return u.protocol === 'https:' && !u.username && !u.password ? u : null; } catch { return null; }
   }
+  function displayUrl(value){
+    if(typeof value!=='string')return null;
+    if(/^mailto:[^\s@?]+@[^\s@?]+\.[^\s@?]+$/i.test(value))return value;
+    return safeUrl(value)?.href||null;
+  }
+  function renderContact(p){
+    const a=document.querySelector('.masthead .contact');if(!a)return;
+    a.textContent=p.contact_label||'Contact ↗';
+    const href=displayUrl(p.contact_url)||displayUrl('mailto:'+p.email);
+    if(href)a.href=href;
+  }
   function provider(value) {
     const u = safeUrl(value);
     if (!u) return null;
@@ -65,7 +76,7 @@ const Portfolio = (() => {
   }
   const projects=async()=> (await publicData()).projects;
   const profile=async()=> (await publicData()).profile;
-  return {el,safeUrl,provider,mediaCard,mediaType,isVisual,config,api,projects,profile};
+  return {el,safeUrl,displayUrl,renderContact,provider,mediaCard,mediaType,isVisual,config,api,projects,profile};
 })();
 
 

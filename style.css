@@ -59,3 +59,5 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .public-page .footer{position:fixed;bottom:0;left:0;width:100%;z-index:20;align-items:center;gap:12px;padding:14px max(50px,calc((100% - var(--max))/2)) max(14px,env(safe-area-inset-bottom));background:var(--bg)}
 #kst-clock{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
 @media(max-width:750px){.public-page .footer{font-size:11px;gap:6px;padding-inline:18px}.about-resume{margin-top:32px}.public-page{padding-bottom:74px}}
+
+.section-head h2 a:hover,.section-head h2 a:focus-visible{background:var(--ink);color:var(--bg);text-decoration:none}.site-display-settings{min-width:0;margin-bottom:20px}

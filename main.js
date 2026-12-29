@@ -93,8 +93,13 @@ function route(){
 }
 function renderProfile(){
   if(!profileData)return;
-  const p=profileData,contact=document.querySelector('.masthead .contact');
-  if(p.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email))contact.href='mailto:'+p.email;
+  const p=profileData;
   document.querySelector('#hero-title').textContent=p.title;
+  for(const [id,key,defaultTitle] of [['work','work','PROJECTS'],['additional','additional','ADDITIONAL PROJECTS'],['music','music','MUSIC & CULTURE']]){
+    const heading=document.querySelector('#'+id+' .section-head h2');
+    const title=p[key+'_heading']||defaultTitle,href=Portfolio.displayUrl(p[key+'_heading_url']);
+    if(href){const link=el('a','',title);link.href=href;heading.replaceChildren(link);}
+    else heading.textContent=title;
+  }
 }
-Promise.all([projects(),Portfolio.profile()]).then(([data,p])=>{records=data;profileData=p;route();window.addEventListener('hashchange',route);}).catch(()=>{document.querySelector('#work-list').append(el('p','muted','Unable to load projects. Please try again later.'));});
+Promise.all([projects(),Portfolio.profile()]).then(([data,p])=>{records=data;profileData=p;Portfolio.renderContact(p);route();window.addEventListener('hashchange',route);}).catch(()=>{document.querySelector('#work-list').append(el('p','muted','Unable to load projects. Please try again later.'));});

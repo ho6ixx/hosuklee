@@ -98,6 +98,17 @@ let profileRead=null;
 function renderProfileEditor(p){
  const root=$('profile-fields');root.replaceChildren();
  const inputs={},sections={},visibility={};
+ const display=el('fieldset','site-display-settings');display.append(el('legend','','메인 섹션 / Contact 설정'));
+ for(const [k,label,defaultValue] of [
+   ['work_heading','Projects 제목','PROJECTS'],['work_heading_url','Projects 제목 링크 (선택)',''],
+   ['additional_heading','Additional Projects 제목','ADDITIONAL PROJECTS'],['additional_heading_url','Additional Projects 제목 링크 (선택)',''],
+   ['music_heading','Music & Culture 제목','MUSIC & CULTURE'],['music_heading_url','Music & Culture 제목 링크 (선택)',''],
+   ['contact_label','상단 Contact 표시 문구','Contact ↗'],['contact_url','상단 Contact 연결 주소 (선택)','']]){
+   const f=field(label,p[k]??defaultValue);f.input.maxLength=k.endsWith('_url')?2000:120;
+   if(k.endsWith('_url'))f.input.placeholder=k==='contact_url'?'mailto: 또는 https:// (비워두면 프로필 이메일)':'https:// (비워두면 링크 없음)';
+   inputs[k]=f.input;display.append(f.wrap);
+ }
+ display.append(el('p','mini','제목 링크는 선택 사항입니다. 상단 메뉴의 섹션 이동은 유지되고, Contact 주소가 비어 있으면 프로필 이메일을 사용합니다.'));root.append(display);
  const settings=el('fieldset','visibility-settings');settings.append(el('legend','','About 공개 설정'));
  for(const [k,label] of [['show_experience','경력 전체 공개 (Experience)'],['show_education','학력 공개 (Education)']]){
    const wrap=el('label','inline'),input=el('input');input.type='checkbox';input.checked=p[k]===true;input.setAttribute('role','switch');visibility[k]=input;wrap.append(input,el('span','',label));settings.append(wrap);

@@ -1,5 +1,6 @@
 const {el,profile}=Portfolio;
 profile().then(p=>{
+ Portfolio.renderContact(p);
  const root=document.querySelector('#about-content'),identity=el('div','about-identity');
  identity.append(el('h2','',p.name),el('p','muted',p.korean_name));
  const role=el('div','about-role');role.append(el('p','',p.title),el('p','muted',p.location));
@@ -35,7 +36,7 @@ profile().then(p=>{
   root.append(block);
  }
  if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email)){
-  const contact=el('a','about-email',p.email);contact.href='mailto:'+p.email;document.querySelector('.masthead .contact').href=contact.href;
+  const contact=el('a','about-email',p.email);contact.href='mailto:'+p.email;
   root.append(contact);
  }
 }).catch(()=>document.querySelector('#about-content').append(el('p','muted','Unable to load profile.')));
