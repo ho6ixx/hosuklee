@@ -5,7 +5,7 @@ const str=(v='')=>String(v??'').trim(), lines=v=>str(v).split(/\r?\n/).map(str).
 const version=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const error=(status,message)=>Object.assign(new Error(message),{status});
 const configured=()=>!!(process.env.GOOGLE_SHEET_ID&&process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL&&process.env.GOOGLE_PRIVATE_KEY);
-const adminConfigured=()=>configured()&&str(process.env.ADMIN_PASSWORD).length>=16&&str(process.env.ADMIN_SESSION_SECRET).length>=32;
+const adminConfigured=()=>configured()&&str(process.env.ADMIN_PASSWORD).length>=4&&str(process.env.ADMIN_SESSION_SECRET).length>=32;
 let accessToken,expires=0;
 async function token(){
  if(accessToken&&Date.now()<expires)return accessToken;
