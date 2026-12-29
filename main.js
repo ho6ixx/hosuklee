@@ -17,18 +17,6 @@ function showHome(){
     if(!list.childElementCount)list.append(el('p','muted','No projects published yet.'));
   }
   renderProfile();
-  const featured=document.querySelector('#featured-media');
-  if(featured){
-    featured.replaceChildren();
-    const chosen=records.filter(p=>p.category==='work'&&p.links?.some(l=>Portfolio.isVisual(l))).slice(0,2);
-    for(const p of chosen){
-      const l=p.links.find(l=>Portfolio.isVisual(l));
-      const wrapper=el('div','featured-item');
-      const card=mediaCard(l);if(card)wrapper.append(card);
-      const title=el('a','featured-title',p.title+' ↗');title.href='#project/'+encodeURIComponent(p.slug);wrapper.append(title);featured.append(wrapper);
-    }
-    featured.parentElement.hidden=!chosen.length;
-  }
 }
 function showProject(p){
   const section=el('article','detail');
