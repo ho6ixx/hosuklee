@@ -15,7 +15,7 @@ Editorial portfolio plus private Google Sheets CMS, served by Vercel. Public pho
    - GOOGLE_SHEET_ID = the ID in the private Sheet URL
    - GOOGLE_SERVICE_ACCOUNT_EMAIL = JSON client_email
    - GOOGLE_PRIVATE_KEY = JSON private_key (multi-line or escaped newlines)
-   - ADMIN_PASSWORD = a unique long password, at least 16 characters
+   - ADMIN_PASSWORD = a password of at least 4 characters (16+ strongly recommended; a 4-digit PIN is for protected preview testing only; do not expose a short PIN publicly without independent authentication and durable rate limiting)
    - ADMIN_SESSION_SECRET = random secret, at least 32 characters (generate e.g. openssl rand -hex 32)
    Set private key, password and session secret as sensitive. Never paste them into source code or chat. Scope to preview first. Redeploy after changing environment variables.
 4. Test public and admin read/write in preview, including hiding a draft, saving a new project, editing a project, deleting a test project, and saving profile. Test invalid passwords and direct unauthorized API requests. Configure a Vercel Firewall rate limit for POST /api/cms before production; the function's in-memory login limiter is best-effort only, not shared across instances. Then set production variables and merge only after verifying preview.
