@@ -57,7 +57,5 @@ function renderProfile(){
   const p=profileData,contact=document.querySelector('.masthead .contact');
   if(p.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email))contact.href='mailto:'+p.email;
   document.querySelector('#hero-title').textContent=p.title;
-  document.querySelector('#hero-intro').textContent=p.intro;
-  document.querySelector('#hero-location').textContent=p.location;
 }
 Promise.all([projects(),Portfolio.profile()]).then(([data,p])=>{records=data;profileData=p;route();window.addEventListener('hashchange',route);}).catch(()=>{document.querySelector('#work-list').append(el('p','muted','Unable to load projects. Please try again later.'));});
