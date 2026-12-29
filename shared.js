@@ -15,6 +15,7 @@ const Portfolio = (() => {
     const h = u.hostname.toLowerCase(), p = u.pathname.split('/').filter(Boolean);
     if (['youtube.com','www.youtube.com','m.youtube.com','youtu.be','www.youtube-nocookie.com'].includes(h)) {
       const id = h === 'youtu.be' ? p[0] : (p[0] === 'watch' ? u.searchParams.get('v') : ['embed','shorts','live'].includes(p[0]) ? p[1] : null);
+      if (p[0]==='playlist' && /^[A-Za-z0-9_-]{10,100}$/.test(u.searchParams.get('list')||'')) return {name:'YouTube playlist',src:'https://www.youtube-nocookie.com/embed/videoseries?list='+encodeURIComponent(u.searchParams.get('list')),shape:'landscape'};
       if (/^[A-Za-z0-9_-]{11}$/.test(id || '')) return {name:'YouTube',src:'https://www.youtube-nocookie.com/embed/'+id,shape:p[0]==='shorts'?'portrait':'landscape'};
     }
     if (['instagram.com','www.instagram.com'].includes(h) && ['p','reel','tv'].includes(p[0]) && /^[A-Za-z0-9_-]+$/.test(p[1]||'')) return {name:'Instagram',src:'https://www.instagram.com/'+p[0]+'/'+p[1]+'/embed/',shape:'social'};
@@ -59,5 +60,14 @@ const Portfolio = (() => {
     if(!c?.url||!c?.key) return (await seed()).filter(p=>p.published);
     return request('/rest/v1/portfolio_projects?select=*&order=sort_order.asc,slug.asc'+(token?'':'&published=eq.true'),{token});
   }
-  return {el,safeUrl,provider,mediaCard,config,request,seed,projects};
+  async function profile(token){
+    const c=await config();
+    if(c?.url&&c?.key){
+      const rows=await request('/rest/v1/portfolio_profile?id=eq.main&select=content',{token});
+      if(rows?.[0]?.content)return rows[0].content;
+      throw Error('Profile not configured.');
+    }
+    const r=await fetch('/profile.json');if(!r.ok)throw Error('Could not load profile.');return r.json();
+  }
+  return {el,safeUrl,provider,mediaCard,config,request,seed,projects,profile};
 })();
