@@ -39,3 +39,5 @@ The CMS is a small single-editor content store, with up to 999 populated data ro
 - Admin sidebar: drag the ↕ handle within a category (or focus the handle and use Up/Down) to reorder the project's public position. The authenticated reorder endpoint validates the group versions and saves only the sort_order cells.
 
 - Existing project URL slugs can be renamed in the admin. Save checks for duplicate project/media slugs, replaces the original project row, and saves its media links under the new slug without changing Blob URLs. The old project address is not redirected.
+
+- External link rows support an optional cover image URL or Vercel Blob image upload. The CMS stores it in MEDIA.cover_url (column E; created on the next project save). Covered links appear in the visual grid and the image opens the original external URL. Upload authorized images only.

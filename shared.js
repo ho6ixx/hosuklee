@@ -44,7 +44,7 @@ const Portfolio = (() => {
     if(/\.(mp4|webm|mov|m4v)$/i.test(u.pathname))return 'video';
     return provider(item.url)?.src?'embed':'link';
   }
-  const isVisual=item=>['image','video','embed'].includes(mediaType(item));
+  const isVisual=item=>['image','video','embed'].includes(mediaType(item))||(mediaType(item)==='link'&&!!safeUrl(item.cover_url));
   function mediaCard(item) {
     const u=safeUrl(item.url), info=provider(item.url),type=mediaType(item);
     if(!u||!info||type==='invalid')return null;
@@ -59,6 +59,12 @@ const Portfolio = (() => {
       else {asset.controls=true;asset.playsInline=true;asset.preload='metadata';}
       asset.addEventListener('error',()=>{asset.remove();card.classList.add('media-unavailable');});
       card.append(asset);
+    }
+    const cover=type==='link'?safeUrl(item.cover_url):null;
+    if(cover){
+      const coverLink=el('a','media-cover');coverLink.href=u.href;coverLink.target='_blank';coverLink.rel='noopener noreferrer';coverLink.setAttribute('aria-label',(item.label||info.name)+' (open link)');
+      const img=el('img','link-cover-image');img.alt='';img.src=cover.href;img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
+      img.addEventListener('error',()=>coverLink.remove());coverLink.append(img);card.append(coverLink);
     }
     const link=el('a','media-link');link.href=u.href;link.target='_blank';link.rel='noopener noreferrer';
     link.append(el('span','',item.label||info.name),el('span','muted',(type==='image'?'Image':type==='video'?'Video':info.name)+' ↗'));card.append(link);

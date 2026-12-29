@@ -82,3 +82,15 @@ html{scroll-padding-top:var(--header-height)}
 .project-sort-row.drop-before::before,.project-sort-row.drop-after::after{content:"";position:absolute;left:-1px;right:-1px;border-top:3px solid var(--ink);pointer-events:none}
 .project-sort-row.drop-before::before{top:-5px}
 .project-sort-row.drop-after::after{bottom:-5px}
+
+
+/* Optional link thumbnails, stored separately from the destination URL. */
+.cover-editor{grid-column:1/-1;border-bottom:1px solid var(--rule);padding:6px 0 10px}
+.cover-editor[open]{display:grid;gap:8px}
+.cover-editor summary{cursor:pointer}
+.cover-upload-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.cover-preview{display:block;width:min(220px,100%);max-height:150px;object-fit:contain;object-position:left}
+.media-cover{display:block}
+.link-cover-image{display:block;width:100%;max-height:85vh;object-fit:contain}
+.media-cover:hover,.media-cover:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media(max-width:750px){.cover-upload-row{grid-template-columns:1fr}}

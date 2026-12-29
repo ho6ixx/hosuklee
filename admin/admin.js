@@ -1,6 +1,6 @@
 const {el,safeUrl,config,api,mediaCard}=Portfolio;
 const $=id=>document.getElementById(id),login=$('login'),editor=$('editor'),status=$('status'),workspace=$('workspace');
-let rows=[],active=null,authorized=false,activeVersion=null,profileData=null,profileVersion=null;
+let rows=[],active=null,authorized=false,activeVersion=null,profileData=null,profileVersion=null,blobAvailable=false;
 const profileEditor=$('profile-editor');
 const setStatus=s=>{status.textContent=s;};
 function linkRow(link={label:'',url:'',type:'auto'}){
@@ -10,7 +10,30 @@ function linkRow(link={label:'',url:'',type:'auto'}){
  for(const [v,n] of [['auto','자동'],['embed','임베드'],['image','이미지'],['video','영상'],['link','외부 링크']]){const option=el('option','',n);option.value=v;type.append(option);}
  type.value=link.type||'auto';type.setAttribute('aria-label','미디어 종류');
  for(const [name,fn] of [['↑',()=>{if(row.previousElementSibling)row.parentNode.insertBefore(row,row.previousElementSibling)}],['↓',()=>{if(row.nextElementSibling)row.parentNode.insertBefore(row.nextElementSibling,row)}],['삭제',()=>row.remove()]]){const b=el('button','btn secondary',name);b.type='button';b.addEventListener('click',fn);actions.append(b);}
- row.append(label,url,type,actions);$('link-list').append(row);
+ const details=el('details','cover-editor'),summary=el('summary','mini','대표 이미지 (선택)'),cover=el('input'),preview=el('img','cover-preview'),file=el('input'),uploadButton=el('button','btn secondary','대표 이미지 업로드'),uploadRow=el('div','cover-upload-row');
+ cover.type='url';cover.placeholder='https://… 대표 이미지 URL';cover.value=link.cover_url||'';cover.maxLength=2000;cover.setAttribute('aria-label','대표 이미지 URL');
+ preview.alt='대표 이미지 미리보기';preview.hidden=true;preview.referrerPolicy='no-referrer';preview.addEventListener('error',()=>{preview.hidden=true;});
+ const updatePreview=()=>{const u=safeUrl(cover.value);preview.hidden=!u;if(u)preview.src=u.href;else preview.removeAttribute('src');};
+ cover.addEventListener('input',updatePreview);updatePreview();
+ const updateVisibility=()=>{details.hidden=!(type.value==='link'||(type.value==='auto'&&(!url.value||Portfolio.mediaType({url:url.value,type:type.value})==='link')));};
+ url.addEventListener('input',updateVisibility);type.addEventListener('change',updateVisibility);updateVisibility();
+ file.type='file';file.accept='image/jpeg,image/png,image/webp,image/gif,image/avif';file.setAttribute('aria-label','대표 이미지 파일');file.disabled=!blobAvailable;
+ uploadButton.type='button';uploadButton.disabled=!blobAvailable;uploadButton.addEventListener('click',async()=>{
+   if(!authorized||uploading||writingProject||reordering)return;
+   const slug=editor.elements.slug.value.trim(),asset=file.files?.[0];
+   if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)||slug.length>100){setStatus('먼저 프로젝트 slug를 입력해 주세요.');return;}
+   if(!asset||!['image/jpeg','image/png','image/webp','image/gif','image/avif'].includes(asset.type)||asset.size>50*1024*1024){setStatus('지원되는 이미지 파일(50MB 이하)을 선택해 주세요.');return;}
+   if(!confirm('공개할 권한이 있는 이미지인가요? 파일은 공개 URL로 저장됩니다.'))return;
+   uploading=true;uploadButton.disabled=true;
+   try{
+    const {uploadMedia}=await import('/admin/blob-client.js');
+    const blob=await uploadMedia(asset,slug,p=>setStatus('대표 이미지 · '+Math.round(p.percentage||0)+'%'));
+    if(!authorized||!row.isConnected||editor.elements.slug.value.trim()!==slug)throw Error('편집 중인 프로젝트가 바뀌었습니다. 업로드 파일은 Storage에서 확인해 주세요.');
+    cover.value=blob.url;updatePreview();file.value='';setStatus('대표 이미지 업로드 완료. 프로젝트 저장 버튼을 눌러 반영해 주세요.');
+   }catch(err){handle(err);}finally{uploading=false;uploadButton.disabled=!blobAvailable;}
+ });
+ uploadRow.append(file,uploadButton);details.append(summary,cover,preview,uploadRow);details.open=!!cover.value;
+ row.coverField=cover;row.append(label,url,type,actions,details);$('link-list').append(row);
 }
 let uploading=false;
 $('upload-start').addEventListener('click',async()=>{
@@ -103,8 +126,8 @@ function open(p=null){
  $('link-list').replaceChildren();(d.links||[]).forEach(linkRow);$('delete').hidden=!p;list();
 }
 function readForm(){
- const f=editor.elements, links=Array.from($('link-list').children).map(row=>({label:row.children[0].value.trim(),url:row.children[1].value.trim(),type:row.children[2].value}));
- if(links.some(l=>!safeUrl(l.url)))throw Error('링크에는 유효한 HTTPS URL을 입력해 주세요.');
+ const f=editor.elements, links=Array.from($('link-list').children).map(row=>({label:row.children[0].value.trim(),url:row.children[1].value.trim(),type:row.children[2].value,cover_url:row.coverField.value.trim()}));
+ if(links.some(l=>!safeUrl(l.url)||l.cover_url&&!safeUrl(l.cover_url)))throw Error('링크와 대표 이미지에는 유효한 HTTPS URL을 입력해 주세요.');
  return {slug:f.slug.value.trim(),title:f.title.value.trim(),client:f.client.value.trim(),period:f.period.value.trim(),category:f.category.value,sort_order:Number(f.sort_order.value),contributions:f.contributions.value.split('\n').map(s=>s.trim()).filter(Boolean),keywords:f.keywords.value.split('\n').map(s=>s.trim()).filter(Boolean),links,credits:f.credits.value.trim(),published:f.published.checked};
 }
 async function refresh(){
@@ -146,7 +169,7 @@ $('preview').addEventListener('click',()=>{
  try{const d=readForm(),root=$('preview-area'),details=el('div','keyword-line'),media=el('div','media-grid');d.keywords.forEach(s=>details.append(el('span','keyword',s)));d.links.forEach(l=>{const card=mediaCard(l);if(card)media.append(card);});root.replaceChildren(el('h2','',d.title),details);if(d.credits)root.append(el('p','credits',d.credits));root.append(media);root.hidden=false;}catch(err){handle(err);}
 });
 // Fail closed: without a configured auth backend this page cannot display editing controls.
-(async()=>{const c=await config();$('upload-file').disabled=$('upload-start').disabled=!c?.blobConfigured;$('upload-note').textContent=c?.blobConfigured?'파일은 공개 URL로 저장되며, 프로젝트 저장 시 반영됩니다.':'직접 업로드는 Vercel Blob 저장소 연결 후 사용할 수 있습니다. URL 추가는 지금도 가능합니다.';if(c?.adminConfigured){$('login-submit').disabled=false;try{await api('admin');authorized=true;await refresh();login.hidden=true;$('logout').hidden=false;}catch{authorized=false;}}else{$('notice').hidden=false;$('notice').textContent='관리자 인증은 아직 활성화되지 않았습니다. Google Sheets API 및 Vercel 관리자 설정 후 비밀번호로 로그인할 수 있습니다.';}})().catch(handle);
+(async()=>{const c=await config();blobAvailable=!!c?.blobConfigured;$('upload-file').disabled=$('upload-start').disabled=!c?.blobConfigured;$('upload-note').textContent=c?.blobConfigured?'파일은 공개 URL로 저장되며, 프로젝트 저장 시 반영됩니다.':'직접 업로드는 Vercel Blob 저장소 연결 후 사용할 수 있습니다. URL 추가는 지금도 가능합니다.';if(c?.adminConfigured){$('login-submit').disabled=false;try{await api('admin');authorized=true;await refresh();login.hidden=true;$('logout').hidden=false;}catch{authorized=false;}}else{$('notice').hidden=false;$('notice').textContent='관리자 인증은 아직 활성화되지 않았습니다. Google Sheets API 및 Vercel 관리자 설정 후 비밀번호로 로그인할 수 있습니다.';}})().catch(handle);
 const lines=v=>String(v||'').split('\n').map(x=>x.trim()).filter(Boolean);
 function field(label,value='',multiline=false){
  const wrap=el('label','profile-field',label),input=el(multiline?'textarea':'input');
