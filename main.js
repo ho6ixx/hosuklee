@@ -4,7 +4,8 @@ const home=main.innerHTML;
 let records=[],profileData=null;
 function row(p){
   const a=el('a','project-row');a.href='#project/'+encodeURIComponent(p.slug);
-  const meta=el('div','project-meta');meta.append(el('span','',p.client),el('span','muted',p.period));
+  const meta=el('div','project-meta');if(p.client)meta.append(el('span','',p.client));
+  if(profileData?.show_project_period&&p.period)meta.append(el('span','muted',p.period));
   const name=el('h3','',p.title);
   const icon=el('span','arrow','↗');icon.setAttribute('aria-hidden','true');
   a.append(meta,name,icon);return a;
@@ -60,7 +61,8 @@ function fitProjectTitle(title){
 function showProject(p){
   const section=el('article','detail');
   const back=el('a','back','← All projects');back.href=p.category==='music'?'#music':p.category==='additional'?'#additional':'#work';
-  const head=el('div','detail-head');head.append(el('p','eyebrow',p.client+' / '+p.period),el('h1','',p.title));
+  const head=el('div','detail-head'),meta=[p.client,profileData?.show_project_period?p.period:''].filter(Boolean).join(' / ');
+  if(meta)head.append(el('p','eyebrow',meta));head.append(el('h1','',p.title));
   const keywords=el('div','keyword-line');
   (p.keywords||[]).forEach(s=>keywords.append(el('span','keyword',s)));
   section.append(back,head);
@@ -95,6 +97,7 @@ function renderProfile(){
   if(!profileData)return;
   const p=profileData;
   document.querySelector('#hero-title').textContent=p.title;
+  document.querySelector('#work-year-range').hidden=!p.show_project_period;
   for(const [id,key,defaultTitle] of [['work','work','PROJECTS'],['additional','additional','ADDITIONAL PROJECTS'],['music','music','MUSIC & CULTURE']]){
     const heading=document.querySelector('#'+id+' .section-head h2');
     const title=p[key+'_heading']||defaultTitle,href=Portfolio.displayUrl(p[key+'_heading_url']);

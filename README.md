@@ -33,3 +33,5 @@ The CMS is a small single-editor content store, with up to 999 populated data ro
 - Main, project detail and About share a fixed footer clock using Asia/Seoul (KST).
 
 - Admin > 프로필 / 경력 편집 > 메인 섹션 / Contact 설정: edit homepage section headings and optional links, plus the header Contact label and URL. The header navigation anchors and project categories remain unchanged. Empty Contact URL falls back to the profile email; blank section link disables linking.
+
+- Admin > 프로필 / 경력 편집 > 메인 섹션 / Contact 설정: 프로젝트 기간 공개 (전체) defaults OFF. It controls all public project dates and the Projects year range while preserving the underlying period fields in the CMS.

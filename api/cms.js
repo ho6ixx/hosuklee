@@ -5,7 +5,7 @@ const blobConfigured=()=>!!process.env.BLOB_READ_WRITE_TOKEN;
 const schema={PROJECTS:['slug','title','client','period','category','sort_order','published','contributions','credits','keywords'],MEDIA:['slug','label','url','type'],PROFILE:['key','value'],EXPERIENCE:['company','company_period','role','role_period','contributions'],EDUCATION:['school','period','detail']};
 const displayDefaults={work_heading:'PROJECTS',additional_heading:'ADDITIONAL PROJECTS',music_heading:'MUSIC & CULTURE',work_heading_url:'',additional_heading_url:'',music_heading_url:'',contact_label:'Contact ↗',contact_url:''};
 const displayKeys=Object.keys(displayDefaults),linkKeys=['work_heading_url','additional_heading_url','music_heading_url','contact_url'];
-const scalar=['name','korean_name','title','location','email','intro'], lists=['expertise','tools','languages'], flags=['show_experience','show_education'];
+const scalar=['name','korean_name','title','location','email','intro'], lists=['expertise','tools','languages'], flags=['show_experience','show_education','show_project_period'];
 const str=(v='')=>String(v??'').trim(), lines=v=>str(v).split(/\r?\n/).map(str).filter(Boolean), join=a=>a.join('\n');
 const version=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const error=(status,message)=>Object.assign(new Error(message),{status});
@@ -78,7 +78,7 @@ module.exports=async function handler(req,res){
   if(isPublic){
    const current=profile.experience.filter(j=>/\bPresent\b/i.test(j.period)).map(j=>({name:j.name,period:j.period,roles:j.roles.map(r=>({title:r.title,period:r.period}))}));
    const publicProfile={...Object.fromEntries([...scalar,...displayKeys,...flags].map(k=>[k,profile[k]])),current,experience:profile.show_experience?profile.experience:[],education:profile.show_education?profile.education:[]};
-   return res.status(200).json({projects:projects.filter(p=>p.published).map(({contributions,...p})=>p),profile:publicProfile});
+   return res.status(200).json({projects:projects.filter(p=>p.published).map(({contributions,period,...p})=>({...p,...(profile.show_project_period?{period}:{})})),profile:publicProfile});
   }
   if(req.method==='GET'&&action==='admin')return res.status(200).json(adminData());
   if(!post)throw error(405,'지원되지 않는 요청입니다.');const b=req.body||{};

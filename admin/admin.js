@@ -108,6 +108,7 @@ function renderProfileEditor(p){
    if(k.endsWith('_url'))f.input.placeholder=k==='contact_url'?'mailto: 또는 https:// (비워두면 프로필 이메일)':'https:// (비워두면 링크 없음)';
    inputs[k]=f.input;display.append(f.wrap);
  }
+ const periodToggle=el('label','inline'),periodInput=el('input');periodInput.type='checkbox';periodInput.checked=p.show_project_period===true;periodInput.setAttribute('role','switch');visibility.show_project_period=periodInput;periodToggle.append(periodInput,el('span','','프로젝트 기간 공개 (전체)'));display.append(periodToggle);
  display.append(el('p','mini','제목 링크는 선택 사항입니다. 상단 메뉴의 섹션 이동은 유지되고, Contact 주소가 비어 있으면 프로필 이메일을 사용합니다.'));root.append(display);
  const settings=el('fieldset','visibility-settings');settings.append(el('legend','','About 공개 설정'));
  for(const [k,label] of [['show_experience','경력 전체 공개 (Experience)'],['show_education','학력 공개 (Education)']]){
