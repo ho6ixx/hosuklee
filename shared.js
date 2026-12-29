@@ -41,33 +41,17 @@ const Portfolio = (() => {
     link.append(el('span','',item.label||info.name),el('span','muted',info.name+' ↗')); card.append(link);
     return card;
   }
-  let configPromise;
-  async function config(){return configPromise ||= fetch('/api/config',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);}
-  async function request(path,{token,method='GET',body,prefer}={}){
-    const c=await config(); if(!c?.url || !c?.key) throw Error('Database is not configured.');
-    const headers={apikey:c.key,'Content-Type':'application/json'};
-    if(token) headers.Authorization='Bearer '+token;
-    if(prefer) headers.Prefer=prefer;
-    const response=await fetch(c.url+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});
-    const raw=await response.text(); let data=null;
-    try{data=raw?JSON.parse(raw):null;}catch{data=raw;}
-    if(!response.ok) { const err=Error(data?.message||data?.msg||data?.error_description||'Request failed ('+response.status+')');err.status=response.status;throw err; }
-    return data;
+  async function api(action,{method='GET',body}={}){
+    const response=await fetch('/api/cms?action='+encodeURIComponent(action),{method,credentials:'same-origin',cache:'no-store',headers:body===undefined?{}:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
+    const data=await response.json();if(!response.ok){const err=Error(data?.message||'Request failed');err.status=response.status;throw err;}return data;
   }
-  async function seed(){const r=await fetch('/projects.json');if(!r.ok)throw Error('Could not load projects.');return r.json();}
-  async function projects(token) {
-    const c=await config();
-    if(!c?.url||!c?.key) return (await seed()).filter(p=>p.published);
-    return request('/rest/v1/portfolio_projects?select=*&order=sort_order.asc,slug.asc'+(token?'':'&published=eq.true'),{token});
+  let configPromise,publicPromise;
+  const config=()=>configPromise ||= api('status');
+  async function publicData(){
+    return publicPromise ||= (async()=>{const c=await config();if(c?.configured)return api('public');
+    const [r,p]=await Promise.all([fetch('/projects.json'),fetch('/profile.json')]);if(!r.ok||!p.ok)throw Error('Could not load portfolio.');return {projects:(await r.json()).filter(p=>p.published),profile:await p.json()};})();
   }
-  async function profile(token){
-    const c=await config();
-    if(c?.url&&c?.key){
-      const rows=await request('/rest/v1/portfolio_profile?id=eq.main&select=content',{token});
-      if(rows?.[0]?.content)return rows[0].content;
-      throw Error('Profile not configured.');
-    }
-    const r=await fetch('/profile.json');if(!r.ok)throw Error('Could not load profile.');return r.json();
-  }
-  return {el,safeUrl,provider,mediaCard,config,request,seed,projects,profile};
+  const projects=async()=> (await publicData()).projects;
+  const profile=async()=> (await publicData()).profile;
+  return {el,safeUrl,provider,mediaCard,config,api,projects,profile};
 })();

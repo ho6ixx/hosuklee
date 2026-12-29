@@ -1,7 +1,6 @@
-const {el,safeUrl,projects,config,request,mediaCard}=Portfolio;
-const ADMIN_EMAIL="ho6ixx@gmail.com";
+const {el,safeUrl,config,api,mediaCard}=Portfolio;
 const $=id=>document.getElementById(id),login=$('login'),editor=$('editor'),status=$('status'),workspace=$('workspace');
-let rows=[],active=null,token=null;
+let rows=[],active=null,authorized=false,activeVersion=null,profileData=null,profileVersion=null;
 const profileEditor=$('profile-editor');
 const setStatus=s=>{status.textContent=s;};
 function linkRow(link={label:'',url:''}){
@@ -15,8 +14,8 @@ function list(){
  rows.sort((a,b)=>a.sort_order-b.sort_order||a.slug.localeCompare(b.slug)).forEach(p=>{const b=el('button',active===p.slug?'current':'',p.title+(p.published?'':' · Draft'));b.type='button';b.addEventListener('click',()=>open(p));root.append(b);});
 }
 function open(p=null){
- if(!token)return;
- active=p?.slug||null;profileEditor.hidden=true;editor.hidden=false;$('preview-area').hidden=true;$('editor-title').textContent=p?'프로젝트 편집':'새 프로젝트';
+ if(!authorized)return;
+ active=p?.slug||null;activeVersion=p?.version||null;profileEditor.hidden=true;editor.hidden=false;$('preview-area').hidden=true;$('editor-title').textContent=p?'프로젝트 편집':'새 프로젝트';
  const d=p||{title:'',slug:'',client:'',period:'',category:'work',sort_order:rows.length*10,contributions:[],links:[],credits:'',published:false};
  for(const k of ['title','slug','client','period','category','sort_order','credits'])editor.elements[k].value=d[k]??'';
  editor.elements.slug.readOnly=!!p;editor.elements.contributions.value=(d.contributions||[]).join('\n');editor.elements.published.checked=!!d.published;
@@ -28,40 +27,36 @@ function readForm(){
  return {slug:f.slug.value.trim(),title:f.title.value.trim(),client:f.client.value.trim(),period:f.period.value.trim(),category:f.category.value,sort_order:Number(f.sort_order.value),contributions:f.contributions.value.split('\n').map(s=>s.trim()).filter(Boolean),links,credits:f.credits.value.trim(),published:f.published.checked};
 }
 async function refresh(){
- if(!token)throw Error('로그인이 필요합니다.');
- rows=await projects(token);
+ if(!authorized)throw Error('로그인이 필요합니다.');
+ const data=await api("admin");rows=data.projects;profileData=data.profile;profileVersion=data.profileVersion;
  list();workspace.hidden=false;
 }
 function handle(error){setStatus(error.message||'오류가 발생했습니다.');if(error.status===401)signout();}
-function signout(){token=null;rows=[];active=null;workspace.hidden=true;editor.hidden=true;profileEditor.hidden=true;editor.reset();$('link-list').replaceChildren();$('preview-area').replaceChildren();$('project-list').replaceChildren();$('profile-fields').replaceChildren();$('logout').hidden=true;login.hidden=false;login.reset();}
+function signout(){authorized=false;activeVersion=null;profileData=null;profileVersion=null;rows=[];active=null;workspace.hidden=true;editor.hidden=true;profileEditor.hidden=true;editor.reset();$('link-list').replaceChildren();$('preview-area').replaceChildren();$('project-list').replaceChildren();$('profile-fields').replaceChildren();$('logout').hidden=true;login.hidden=false;login.reset();}
 login.addEventListener('submit',async e=>{
  e.preventDefault();setStatus('로그인 중…');
  try{
-  const result=await request('/auth/v1/token?grant_type=password',{method:'POST',body:{email:ADMIN_EMAIL,password:login.elements.password.value}});
-  token=result.access_token;
-  if(!token)throw Error('인증이 실패했습니다.');
-  const allowed=await request('/rest/v1/portfolio_admins?select=user_id',{token});
-  if(!allowed?.length){token=null;throw Error('관리자 권한이 없는 계정입니다.');}
+  await api('login',{method:'POST',body:{password:login.elements.password.value}});
+  authorized=true;
   await refresh();login.reset();login.hidden=true;$('logout').hidden=false;setStatus('');
  }catch(err){signout();setStatus('로그인 실패: 비밀번호 또는 관리자 설정을 확인해 주세요.');}
 });
-$('logout').addEventListener('click',async()=>{try{if(token)await request('/auth/v1/logout',{method:'POST',token});}catch{}signout();});
+$('logout').addEventListener('click',async()=>{try{if(authorized)await api('logout',{method:'POST',body:{}});}catch{}signout();});
 $('add-project').addEventListener('click',()=>open());$('add-link').addEventListener('click',()=>linkRow());
 editor.addEventListener('submit',async e=>{
  e.preventDefault();setStatus('저장 중…');
  try{
   const data=readForm();if(!data.title||!data.contributions.length)throw Error('제목과 프로젝트 내용을 입력해 주세요.');
-  if(!token)throw Error('로그인이 필요합니다.');
-  if(active){const saved=await request('/rest/v1/portfolio_projects?slug=eq.'+encodeURIComponent(active),{method:'PATCH',token,body:data,prefer:'return=representation'});if(!saved?.length)throw Error('저장 권한이 없거나 프로젝트가 삭제되었습니다.');}
-  else await request('/rest/v1/portfolio_projects',{method:'POST',token,body:data,prefer:'return=representation'});
+  if(!authorized)throw Error('로그인이 필요합니다.');
+  await api('save-project',{method:'POST',body:{project:data,previousSlug:active,expected:activeVersion}});
   await refresh();open(rows.find(p=>p.slug===data.slug));setStatus('저장되었습니다.');
  }catch(err){handle(err);}
 });
 $('delete').addEventListener('click',async()=>{
  if(!active||!confirm('이 프로젝트를 삭제할까요?'))return;
  try{
-  if(!token)throw Error('로그인이 필요합니다.');
-  {const deleted=await request('/rest/v1/portfolio_projects?slug=eq.'+encodeURIComponent(active),{method:'DELETE',token,prefer:'return=representation'});if(!deleted?.length)throw Error('삭제 권한이 없거나 프로젝트가 이미 삭제되었습니다.');}
+  if(!authorized)throw Error('로그인이 필요합니다.');
+  await api('delete-project',{method:'POST',body:{slug:active,expected:activeVersion}});
   active=null;editor.hidden=true;await refresh();setStatus('삭제되었습니다.');
  }catch(err){handle(err);}
 });
@@ -69,7 +64,7 @@ $('preview').addEventListener('click',()=>{
  try{const d=readForm(),root=$('preview-area'),details=el('ul','contributions'),media=el('div','media-grid');d.contributions.forEach(s=>details.append(el('li','',s)));d.links.forEach(l=>{const card=mediaCard(l);if(card)media.append(card);});root.replaceChildren(el('h2','',d.title),details);if(d.credits)root.append(el('p','credits',d.credits));root.append(media);root.hidden=false;}catch(err){handle(err);}
 });
 // Fail closed: without a configured auth backend this page cannot display editing controls.
-(async()=>{const c=await config();if(c?.url&&c?.key){$('login-submit').disabled=false;}else{$('notice').hidden=false;$('notice').textContent='관리자 인증은 아직 활성화되지 않았습니다. Supabase 연결 후 비밀번호로 로그인할 수 있습니다.';}})().catch(handle);
+(async()=>{const c=await config();if(c?.adminConfigured){$('login-submit').disabled=false;try{await api('admin');authorized=true;await refresh();login.hidden=true;$('logout').hidden=false;}catch{authorized=false;}}else{$('notice').hidden=false;$('notice').textContent='관리자 인증은 아직 활성화되지 않았습니다. Google Sheets API 및 Vercel 관리자 설정 후 비밀번호로 로그인할 수 있습니다.';}})().catch(handle);
 const lines=v=>String(v||'').split('\n').map(x=>x.trim()).filter(Boolean);
 function field(label,value='',multiline=false){
  const wrap=el('label','profile-field',label),input=el(multiline?'textarea':'input');
@@ -109,17 +104,16 @@ function renderProfileEditor(p){
  profileRead=()=>({...Object.fromEntries(Object.entries(inputs).map(([k,input])=>[k,input.value.trim()])),...Object.fromEntries(Object.entries(sections).map(([k,input])=>[k,lines(input.value)])),experience:Array.from(jobs.children).map(j=>j.read()),education:Array.from(schools.children).map(j=>j.read())});
 }
 $('edit-profile').addEventListener('click',async()=>{
- if(!token)return;
- try{const p=await Portfolio.profile(token);active=null;editor.hidden=true;list();renderProfileEditor(p);profileEditor.hidden=false;setStatus('');}catch(err){handle(err);}
+ if(!authorized)return;
+ try{const p=profileData;active=null;editor.hidden=true;list();renderProfileEditor(p);profileEditor.hidden=false;setStatus('');}catch(err){handle(err);}
 });
 profileEditor.addEventListener('submit',async e=>{
  e.preventDefault();
  try{
-   if(!token||!profileRead)throw Error('로그인이 필요합니다.');
+   if(!authorized||!profileRead)throw Error('로그인이 필요합니다.');
    const content=profileRead();
    if(!content.name||!content.title||!content.intro||!/^\S+@\S+\.\S+$/.test(content.email))throw Error('이름, 직함, 소개문 및 이메일을 확인해 주세요.');
-   const saved=await request('/rest/v1/portfolio_profile?id=eq.main',{method:'PATCH',token,body:{content},prefer:'return=representation'});
-   if(!saved?.length)throw Error('프로필 저장 권한이 없습니다.');
+   await api('save-profile',{method:'POST',body:{content,expected:profileVersion}});await refresh();renderProfileEditor(profileData);
    setStatus('프로필이 저장되었습니다.');
  }catch(err){handle(err);}
 });
