@@ -92,3 +92,13 @@ const Portfolio = (() => {
  }
  tick();
 })();
+
+
+// Match scroll offsets to the sticky header on each screen size.
+(function trackPublicHeader(){
+ const header=document.querySelector('.public-page .masthead');if(!header)return;
+ const update=()=>document.documentElement.style.setProperty('--header-height',header.offsetHeight+'px');
+ update();
+ if(typeof ResizeObserver!=='undefined')new ResizeObserver(update).observe(header);
+ else window.addEventListener('resize',update);
+})();

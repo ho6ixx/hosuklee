@@ -61,3 +61,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 @media(max-width:750px){.public-page .footer{font-size:11px;gap:6px;padding-inline:18px}.about-resume{margin-top:32px}.public-page{padding-bottom:74px}}
 
 .section-head h2 a:hover,.section-head h2 a:focus-visible{background:var(--ink);color:var(--bg);text-decoration:none}.site-display-settings{min-width:0;margin-bottom:20px}
+
+
+/* Keep the public navigation and footer in view around the scrolling content. */
+:root{--header-height:80px;--public-gutter:max(50px,calc((100% - var(--max))/2))}
+html{scroll-padding-top:var(--header-height)}
+.public-page .masthead{position:sticky;top:0;z-index:30;width:100%;padding-inline:var(--public-gutter);background:var(--bg);border-bottom:0}
+.public-page .masthead::after{content:"";position:absolute;bottom:0;left:var(--public-gutter);right:var(--public-gutter);border-bottom:1px solid var(--ink);pointer-events:none}
+@media(max-width:750px){:root{--public-gutter:18px;--header-height:116px}.public-page .masthead{padding-block:12px;gap:8px 14px}.public-page .masthead nav{gap:10px 16px}}
