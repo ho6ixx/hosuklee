@@ -32,12 +32,70 @@ $('upload-start').addEventListener('click',async()=>{
  }catch(e){setStatus('업로드 실패: '+(e.message||'저장소 연결을 확인해 주세요.'));}
  finally{uploading=false;$('upload-start').disabled=false;}
 });
+let reordering=false,writingProject=false,dragged=null;
+const projectCategories=[['work','PROJECTS'],['additional','ADDITIONAL PROJECTS'],['music','MUSIC & CULTURE']];
+const groupRows=category=>rows.filter(p=>p.category===category).sort((a,b)=>a.sort_order-b.sort_order||a.slug.localeCompare(b.slug));
+function clearDropMarkers(){document.querySelectorAll('.drop-before,.drop-after,.dragging').forEach(x=>x.classList.remove('drop-before','drop-after','dragging'));}
+async function reorder(category,ordered){
+ if(!authorized||uploading||reordering||writingProject)return;
+ const original=groupRows(category);
+ if(ordered.map(p=>p.slug).join('|')===original.map(p=>p.slug).join('|'))return;
+ reordering=true;setStatus('노출 순서 저장 중…');
+ try{
+  const result=await api('reorder-projects',{method:'POST',body:{category,order:ordered.map(p=>({slug:p.slug,version:p.version}))}});
+  const changes=new Map(result.changed.map(p=>[p.slug,p]));
+  if(!authorized)return;
+  rows=rows.map(p=>{
+   const change=changes.get(p.slug);if(!change)return p;
+   if(active===p.slug&&activeVersion===p.version){
+    activeVersion=change.version;
+    if(!editor.hidden)editor.elements.sort_order.value=change.sort_order;
+   }
+   return {...p,...change};
+  });
+  setStatus('노출 순서가 저장되었습니다.');
+ }catch(err){handle(err);}
+ finally{reordering=false;list();}
+}
 function list(){
  const root=$('project-list');root.replaceChildren();
- rows.sort((a,b)=>a.sort_order-b.sort_order||a.slug.localeCompare(b.slug)).forEach(p=>{const b=el('button',active===p.slug?'current':'',p.title+(p.published?'':' · Draft'));b.type='button';b.addEventListener('click',()=>open(p));root.append(b);});
+ for(const [category,label] of projectCategories){
+  const items=groupRows(category),group=el('section','project-sort-group');
+  group.append(el('h3','sort-group-heading',label));
+  for(const [index,p] of items.entries()){
+   const wrap=el('div','project-sort-row'),b=el('button','project-select '+(active===p.slug?'current':''),p.title+(p.published?'':' · Draft'));
+   b.type='button';b.addEventListener('click',()=>open(p));
+   const handle=el('button','drag-handle','↕');handle.type='button';handle.draggable=true;handle.title='드래그하여 순서 변경 / ↑↓ 키로 이동';handle.setAttribute('aria-label',p.title+' 순서 이동 (위/아래 방향키)');
+   handle.addEventListener('dragstart',e=>{
+    if(reordering||uploading||writingProject){e.preventDefault();return;}
+    dragged={slug:p.slug,category};e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',p.slug);wrap.classList.add('dragging');
+   });
+   handle.addEventListener('dragend',()=>{dragged=null;clearDropMarkers();});
+   wrap.addEventListener('dragover',e=>{
+    if(!dragged||dragged.category!==category||dragged.slug===p.slug||reordering)return;
+    e.preventDefault();e.dataTransfer.dropEffect='move';document.querySelectorAll('.drop-before,.drop-after').forEach(x=>x.classList.remove('drop-before','drop-after'));
+    const rect=wrap.getBoundingClientRect();wrap.classList.add(e.clientY<rect.top+rect.height/2?'drop-before':'drop-after');
+   });
+   wrap.addEventListener('dragleave',e=>{if(!wrap.contains(e.relatedTarget))wrap.classList.remove('drop-before','drop-after');});
+   wrap.addEventListener('drop',e=>{
+    if(!dragged||dragged.category!==category||dragged.slug===p.slug)return;
+    e.preventDefault();const rect=wrap.getBoundingClientRect(),after=e.clientY>=rect.top+rect.height/2;
+    const moving=items.find(x=>x.slug===dragged.slug),ordered=items.filter(x=>x.slug!==dragged.slug);
+    const at=ordered.findIndex(x=>x.slug===p.slug);if(!moving||at<0)return;
+    ordered.splice(at+(after?1:0),0,moving);dragged=null;clearDropMarkers();reorder(category,ordered);
+   });
+   handle.addEventListener('keydown',e=>{
+    if(!['ArrowUp','ArrowDown'].includes(e.key))return;
+    e.preventDefault();const target=index+(e.key==='ArrowUp'?-1:1);if(target<0||target>=items.length)return;
+    const ordered=items.slice();[ordered[index],ordered[target]]=[ordered[target],ordered[index]];reorder(category,ordered);
+   });
+   wrap.append(b,handle);group.append(wrap);
+  }
+  root.append(group);
+ }
 }
 function open(p=null){
- if(!authorized||uploading)return;
+ if(!authorized||uploading||reordering||writingProject)return;
  active=p?.slug||null;activeVersion=p?.version||null;profileEditor.hidden=true;editor.hidden=false;$('preview-area').hidden=true;$('editor-title').textContent=p?'프로젝트 편집':'새 프로젝트';
  const d=p||{title:'',slug:'',client:'',period:'',category:'work',sort_order:rows.length*10,contributions:[],keywords:[],links:[],credits:'',published:false};
  for(const k of ['title','slug','client','period','category','sort_order','credits'])editor.elements[k].value=d[k]??'';
@@ -67,21 +125,21 @@ login.addEventListener('submit',async e=>{
 $('logout').addEventListener('click',async()=>{try{if(authorized)await api('logout',{method:'POST',body:{}});}catch{}signout();});
 $('add-project').addEventListener('click',()=>open());$('add-link').addEventListener('click',()=>linkRow());
 editor.addEventListener('submit',async e=>{
- e.preventDefault();setStatus('저장 중…');
+ e.preventDefault();if(reordering||writingProject)return;writingProject=true;setStatus('저장 중…');
  try{
   if(uploading)throw Error('업로드가 완료된 후 저장해 주세요.');const data=readForm();if(!data.title||!data.keywords.length)throw Error('제목과 키워드를 입력해 주세요.');
   if(!authorized)throw Error('로그인이 필요합니다.');
   await api('save-project',{method:'POST',body:{project:data,previousSlug:active,expected:activeVersion}});
-  await refresh();open(rows.find(p=>p.slug===data.slug));setStatus('저장되었습니다.');
- }catch(err){handle(err);}
+  await refresh();writingProject=false;open(rows.find(p=>p.slug===data.slug));setStatus('저장되었습니다.');
+ }catch(err){handle(err);}finally{writingProject=false;}
 });
 $('delete').addEventListener('click',async()=>{
- if(!active||!confirm('이 프로젝트를 삭제할까요?'))return;
- try{
+ if(reordering||writingProject||!active||!confirm('이 프로젝트를 삭제할까요?'))return;
+ writingProject=true;try{
   if(!authorized)throw Error('로그인이 필요합니다.');
   await api('delete-project',{method:'POST',body:{slug:active,expected:activeVersion}});
   active=null;editor.hidden=true;await refresh();setStatus('삭제되었습니다.');
- }catch(err){handle(err);}
+ }catch(err){handle(err);}finally{writingProject=false;}
 });
 $('preview').addEventListener('click',()=>{
  try{const d=readForm(),root=$('preview-area'),details=el('div','keyword-line'),media=el('div','media-grid');d.keywords.forEach(s=>details.append(el('span','keyword',s)));d.links.forEach(l=>{const card=mediaCard(l);if(card)media.append(card);});root.replaceChildren(el('h2','',d.title),details);if(d.credits)root.append(el('p','credits',d.credits));root.append(media);root.hidden=false;}catch(err){handle(err);}

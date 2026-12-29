@@ -69,3 +69,16 @@ html{scroll-padding-top:var(--header-height)}
 .public-page .masthead{position:sticky;top:0;z-index:30;width:100%;padding-inline:var(--public-gutter);background:var(--bg);border-bottom:0}
 .public-page .masthead::after{content:"";position:absolute;bottom:0;left:var(--public-gutter);right:var(--public-gutter);border-bottom:1px solid var(--ink);pointer-events:none}
 @media(max-width:750px){:root{--public-gutter:18px;--header-height:116px}.public-page .masthead{padding-block:12px;gap:8px 14px}.public-page .masthead nav{gap:10px 16px}}
+
+
+/* CMS project order controls */
+.project-sort-group{display:grid;gap:8px;margin-top:12px}
+.sort-group-heading{font-size:12px;font-weight:700;letter-spacing:.03em}
+.project-sort-row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:0;border:1px solid var(--ink)}
+.admin-sidebar .project-sort-row .project-select{border:0;min-width:0;overflow-wrap:anywhere;text-align:left}
+.admin-sidebar .project-sort-row .drag-handle{border:0;border-left:1px solid var(--ink);text-align:center;padding:8px 0;cursor:grab;font-size:18px}
+.admin-sidebar .project-sort-row .drag-handle:active{cursor:grabbing}
+.project-sort-row.dragging{outline:1px dashed var(--ink);outline-offset:2px}
+.project-sort-row.drop-before::before,.project-sort-row.drop-after::after{content:"";position:absolute;left:-1px;right:-1px;border-top:3px solid var(--ink);pointer-events:none}
+.project-sort-row.drop-before::before{top:-5px}
+.project-sort-row.drop-after::after{bottom:-5px}

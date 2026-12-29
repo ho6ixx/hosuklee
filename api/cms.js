@@ -82,6 +82,23 @@ module.exports=async function handler(req,res){
   }
   if(req.method==='GET'&&action==='admin')return res.status(200).json(adminData());
   if(!post)throw error(405,'지원되지 않는 요청입니다.');const b=req.body||{};
+  if(action==='reorder-projects'){
+   const group=projects.filter(p=>p.category===b.category);
+   if(!['work','additional','music'].includes(b.category)||!Array.isArray(b.order)||b.order.length!==group.length||new Set(b.order.map(x=>x?.slug)).size!==group.length)throw error(409,'프로젝트 목록이 변경되었습니다. 새로고침 후 다시 시도해 주세요.');
+   const bySlug=new Map(group.map(p=>[p.slug,p]));
+   const ordered=b.order.map(x=>{const p=bySlug.get(x?.slug);if(!p||version(p)!==x.version)throw error(409,'프로젝트 목록이 변경되었습니다. 새로고침 후 다시 시도해 주세요.');return p;});
+   const data=[],changed=[];
+   ordered.forEach((p,i)=>{
+    const sort_order=(i+1)*10;
+    if(p.sort_order===sort_order)return;
+    const rowIndex=t.PROJECTS.findIndex(r=>str(r[0])===p.slug);
+    if(rowIndex<0)throw error(409,'프로젝트를 찾을 수 없습니다.');
+    data.push({range:'PROJECTS!F'+(rowIndex+2),values:[[sort_order]]});
+    const next={...p,sort_order};changed.push({slug:p.slug,sort_order,version:version(next)});
+   });
+   if(data.length)await google('/values:batchUpdate',{valueInputOption:'RAW',data});
+   return res.status(200).json({ok:true,changed});
+  }
   if(action==='save-project'||action==='delete-project'){
    const slug=action==='delete-project'?b.slug:b.previousSlug;const old=projects.find(p=>p.slug===slug);
    if(slug&&(!old||version(old)!==b.expected))throw error(409,'시트에서 내용이 변경되었습니다. 새로고침 후 다시 편집해 주세요.');
