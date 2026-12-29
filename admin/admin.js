@@ -99,7 +99,7 @@ function open(p=null){
  active=p?.slug||null;activeVersion=p?.version||null;profileEditor.hidden=true;editor.hidden=false;$('preview-area').hidden=true;$('editor-title').textContent=p?'프로젝트 편집':'새 프로젝트';
  const d=p||{title:'',slug:'',client:'',period:'',category:'work',sort_order:rows.length*10,contributions:[],keywords:[],links:[],credits:'',published:false};
  for(const k of ['title','slug','client','period','category','sort_order','credits'])editor.elements[k].value=d[k]??'';
- editor.elements.slug.readOnly=!!p;editor.elements.contributions.value=(d.contributions||[]).join('\n');editor.elements.keywords.value=(d.keywords||[]).join('\n');editor.elements.published.checked=!!d.published;
+ editor.elements.slug.readOnly=false;editor.elements.contributions.value=(d.contributions||[]).join('\n');editor.elements.keywords.value=(d.keywords||[]).join('\n');editor.elements.published.checked=!!d.published;
  $('link-list').replaceChildren();(d.links||[]).forEach(linkRow);$('delete').hidden=!p;list();
 }
 function readForm(){
@@ -129,6 +129,7 @@ editor.addEventListener('submit',async e=>{
  try{
   if(uploading)throw Error('업로드가 완료된 후 저장해 주세요.');const data=readForm();if(!data.title||!data.keywords.length)throw Error('제목과 키워드를 입력해 주세요.');
   if(!authorized)throw Error('로그인이 필요합니다.');
+  if(active&&data.slug!==active&&!confirm('URL slug를 변경할까요? 기존 프로젝트 주소는 더 이상 연결되지 않으며 연결된 미디어는 유지됩니다.')){setStatus('저장을 취소했습니다.');return;}
   await api('save-project',{method:'POST',body:{project:data,previousSlug:active,expected:activeVersion}});
   await refresh();writingProject=false;open(rows.find(p=>p.slug===data.slug));setStatus('저장되었습니다.');
  }catch(err){handle(err);}finally{writingProject=false;}

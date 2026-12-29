@@ -102,7 +102,8 @@ module.exports=async function handler(req,res){
   if(action==='save-project'||action==='delete-project'){
    const slug=action==='delete-project'?b.slug:b.previousSlug;const old=projects.find(p=>p.slug===slug);
    if(slug&&(!old||version(old)!==b.expected))throw error(409,'시트에서 내용이 변경되었습니다. 새로고침 후 다시 편집해 주세요.');
-   const p=action==='save-project'?validateProject(b.project):null;if(p&&((slug&&slug!==p.slug)||(!slug&&projects.some(x=>x.slug===p.slug))))throw error(409,'slug가 이미 존재하거나 변경되었습니다.');
+   const p=action==='save-project'?validateProject(b.project):null;
+   if(p&&p.slug!==slug&&(projects.some(x=>x.slug===p.slug)||t.MEDIA.some(r=>str(r[0])===p.slug)))throw error(409,'이미 사용 중인 URL slug입니다. 다른 이름을 입력해 주세요.');
    if(!p&&!old)throw error(404,'프로젝트를 찾을 수 없습니다.');
    const rows=t.PROJECTS.slice(),i=rows.findIndex(r=>str(r[0])===slug);if(p){if(i>=0)rows[i]=projectRow(p);else rows.push(projectRow(p));}else rows.splice(i,1);
    const media=t.MEDIA.filter(r=>str(r[0])!==(slug||p.slug));if(p)media.push(...p.links.map(l=>[p.slug,l.label,l.url,l.type]));await save(t,{PROJECTS:rows,MEDIA:media});
