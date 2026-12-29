@@ -1,5 +1,8 @@
 const crypto=require('node:crypto');
-const schema={PROJECTS:['slug','title','client','period','category','sort_order','published','contributions','credits'],MEDIA:['slug','label','url'],PROFILE:['key','value'],EXPERIENCE:['company','company_period','role','role_period','contributions'],EDUCATION:['school','period','detail']};
+const defaultKeywords=require('../keywords.json');
+const mediaTypes=['auto','embed','image','video','link'];
+const blobConfigured=()=>!!process.env.BLOB_READ_WRITE_TOKEN;
+const schema={PROJECTS:['slug','title','client','period','category','sort_order','published','contributions','credits','keywords'],MEDIA:['slug','label','url','type'],PROFILE:['key','value'],EXPERIENCE:['company','company_period','role','role_period','contributions'],EDUCATION:['school','period','detail']};
 const scalar=['name','korean_name','title','location','email','intro'], lists=['expertise','tools','languages'];
 const str=(v='')=>String(v??'').trim(), lines=v=>str(v).split(/\r?\n/).map(str).filter(Boolean), join=a=>a.join('\n');
 const version=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
@@ -17,10 +20,10 @@ async function token(){
 }
 async function google(path,body){const r=await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+encodeURIComponent(process.env.GOOGLE_SHEET_ID)+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+await token(),'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});if(!r.ok)throw error(502,'Google Sheets 연결 및 편집 권한을 확인해 주세요.');return r.json();}
 const range=k=>k+'!A1:'+String.fromCharCode(64+schema[k].length)+'1000';
-async function load(){const q=new URLSearchParams({valueRenderOption:'UNFORMATTED_VALUE'});Object.keys(schema).forEach(k=>q.append('ranges',range(k)));const result=await google('/values:batchGet?'+q);const tabs={};Object.keys(schema).forEach((k,i)=>{const rows=result.valueRanges?.[i]?.values||[];if(schema[k].some((h,j)=>rows[0]?.[j]!==h))throw error(502,k+' 시트의 헤더가 변경되었습니다.');tabs[k]=rows.slice(1);});return tabs;}
+async function load(){const q=new URLSearchParams({valueRenderOption:'UNFORMATTED_VALUE'});Object.keys(schema).forEach(k=>q.append('ranges',range(k)));const result=await google('/values:batchGet?'+q);const tabs={};Object.keys(schema).forEach((k,i)=>{const rows=result.valueRanges?.[i]?.values||[];if(schema[k].some((h,j)=>rows[0]?.[j]!==h&&!(j===schema[k].length-1&&['PROJECTS','MEDIA'].includes(k)&&!rows[0]?.[j])))throw error(502,k+' 시트의 헤더가 변경되었습니다.');tabs[k]=rows.slice(1);});return tabs;}
 const safeUrl=s=>{try{const u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password;}catch{return false;}};
 function decode(t){
- const projects=t.PROJECTS.filter(r=>str(r[0])).map(r=>({slug:str(r[0]),title:str(r[1]),client:str(r[2]),period:str(r[3]),category:str(r[4]),sort_order:Number(r[5])||0,published:r[6]===true||str(r[6]).toUpperCase()==='TRUE',contributions:lines(r[7]),credits:str(r[8]),links:t.MEDIA.filter(m=>str(m[0])===str(r[0])&&safeUrl(str(m[2]))).map(m=>({label:str(m[1]),url:str(m[2])}))}));
+ const projects=t.PROJECTS.filter(r=>str(r[0])).map(r=>({slug:str(r[0]),title:str(r[1]),client:str(r[2]),period:str(r[3]),category:str(r[4]),sort_order:Number(r[5])||0,published:r[6]===true||str(r[6]).toUpperCase()==='TRUE',contributions:lines(r[7]),credits:str(r[8]),keywords:lines(r[9]).length?lines(r[9]):defaultKeywords[str(r[0])]||[],links:t.MEDIA.filter(m=>str(m[0])===str(r[0])&&safeUrl(str(m[2]))).map(m=>({label:str(m[1]),url:str(m[2]),type:mediaTypes.includes(str(m[3]))?str(m[3]):'auto'}))}));
  if(new Set(projects.map(p=>p.slug)).size!==projects.length)throw error(502,'PROJECTS 시트의 slug 중복을 수정해 주세요.');
  projects.sort((a,b)=>a.sort_order-b.sort_order||a.slug.localeCompare(b.slug));
  const fields=Object.fromEntries(t.PROFILE.map(r=>[str(r[0]),r[1]])),profile={};scalar.forEach(k=>profile[k]=str(fields[k]));lists.forEach(k=>profile[k]=lines(fields[k]));profile.experience=[];
@@ -29,10 +32,10 @@ function decode(t){
 }
 function validText(v,max=500){if(typeof v!=='string'||v.length>max)throw error(400,'입력 길이 또는 형식을 확인해 주세요.');return str(v);}
 function validList(v,max=100){if(!Array.isArray(v)||v.length>max)throw error(400,'목록 길이를 확인해 주세요.');return v.map(x=>validText(x,2000)).filter(Boolean);}
-function validateProject(p){if(!p||!/^\w[\w-]{0,99}$/.test(p.slug)||! /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.slug)||!['work','additional','music'].includes(p.category)||!Number.isInteger(p.sort_order)||p.sort_order<0||p.sort_order>100000||typeof p.published!=='boolean'||!Array.isArray(p.links)||p.links.length>100)throw error(400,'프로젝트 필드를 확인해 주세요.');const x={slug:p.slug,title:validText(p.title,180),client:validText(p.client,150),period:validText(p.period,100),category:p.category,sort_order:p.sort_order,published:p.published,contributions:validList(p.contributions),credits:validText(p.credits),links:p.links.map(l=>{const url=validText(l.url,2000);if(!safeUrl(url))throw error(400,'HTTPS 링크만 입력해 주세요.');return {label:validText(l.label),url};})};if(!x.title||!x.contributions.length)throw error(400,'제목과 업무 내용을 입력해 주세요.');return x;}
+function validateProject(p){if(!p||!/^\w[\w-]{0,99}$/.test(p.slug)||! /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.slug)||!['work','additional','music'].includes(p.category)||!Number.isInteger(p.sort_order)||p.sort_order<0||p.sort_order>100000||typeof p.published!=='boolean'||!Array.isArray(p.links)||p.links.length>100)throw error(400,'프로젝트 필드를 확인해 주세요.');const x={slug:p.slug,title:validText(p.title,180),client:validText(p.client,150),period:validText(p.period,100),category:p.category,sort_order:p.sort_order,published:p.published,contributions:validList(p.contributions),credits:validText(p.credits),keywords:validList(p.keywords||[],20).map(k=>validText(k,100)),links:p.links.map(l=>{const url=validText(l.url,2000);if(!safeUrl(url))throw error(400,'HTTPS 링크만 입력해 주세요.');return {label:validText(l.label),url,type:mediaTypes.includes(l.type)?l.type:'auto'};})};if(!x.title||!x.keywords.length)throw error(400,'제목과 키워드를 입력해 주세요.');return x;}
 function validateProfile(p){if(!p||!Array.isArray(p.experience)||p.experience.length>50||!Array.isArray(p.education)||p.education.length>50)throw error(400,'프로필 형식을 확인해 주세요.');const x={};scalar.forEach(k=>x[k]=validText(p[k],k==='intro'?4000:500));lists.forEach(k=>x[k]=validList(p[k]));x.experience=p.experience.map(j=>{if(!Array.isArray(j.roles)||!j.roles.length||j.roles.length>20)throw error(400,'경력에 직함을 입력해 주세요.');return {name:validText(j.name),period:validText(j.period),roles:j.roles.map(r=>({title:validText(r.title),period:validText(r.period),bullets:validList(r.bullets)}))};});x.education=p.education.map(e=>({name:validText(e.name),period:validText(e.period),detail:validText(e.detail,2000)}));if(!x.name||!x.title||!x.intro||!/^\S+@\S+\.\S+$/.test(x.email)||x.experience.some(j=>!j.name||j.roles.some(r=>!r.title))||x.education.some(e=>!e.name))throw error(400,'필수 프로필 항목을 확인해 주세요.');return x;}
 function writeRows(tab,old,rows){const width=schema[tab].length,n=Math.max(old.length,rows.length);if(n>999)throw error(400,'시트에 데이터가 너무 많습니다.');if(!n)return null;return {range:tab+'!A2:'+String.fromCharCode(64+width)+(n+1),values:Array.from({length:n},(_,i)=>Array.from({length:width},(_,j)=>rows[i]?.[j]??''))};}
-function projectRow(p){return [p.slug,p.title,p.client,p.period,p.category,p.sort_order,p.published,join(p.contributions),p.credits];}
+function projectRow(p){return [p.slug,p.title,p.client,p.period,p.category,p.sort_order,p.published,join(p.contributions),p.credits,join(p.keywords)];}
 async function save(t,updates){const data=Object.entries(updates).map(([k,v])=>writeRows(k,t[k],v)).filter(Boolean);if(data.length)await google('/values:batchUpdate',{valueInputOption:'RAW',data});}
 const hash=s=>crypto.createHash('sha256').update(String(s)).digest(),equal=(a,b)=>crypto.timingSafeEqual(hash(a),hash(b));
 const sign=s=>crypto.createHmac('sha256',process.env.ADMIN_SESSION_SECRET).update(s).digest('base64url');
@@ -43,14 +46,33 @@ function loginLimit(req){const ip=(req.headers['x-forwarded-for']||req.socket?.r
 module.exports=async function handler(req,res){
  res.setHeader('Cache-Control','no-store');const action=String(req.query?.action||'');const post=req.method==='POST';
  try{
-  if(req.method==='GET'&&action==='status')return res.status(200).json({configured:configured(),adminConfigured:adminConfigured()});
+  if(req.method==='GET'&&action==='status')return res.status(200).json({configured:configured(),adminConfigured:adminConfigured(),blobConfigured:blobConfigured()});
   if(!configured())throw error(503,'Google Sheets가 아직 연결되지 않았습니다.');
+  if(post&&action==='upload'){
+   if(!blobConfigured())throw error(503,'Vercel Blob 저장소가 연결되지 않았습니다.');
+   const body=req.body;
+   if(body?.type!=='blob.upload-completed'){
+    if(req.headers.origin!==`https://${req.headers.host}`||!session(req))throw error(401,'로그인이 필요합니다.');
+   }
+   const {handleUpload}=await import('@vercel/blob/client');
+   try{
+    const output=await handleUpload({body,request:req,token:process.env.BLOB_READ_WRITE_TOKEN,
+      onBeforeGenerateToken:async(pathname)=>{
+        if(!session(req)||req.headers.origin!==`https://${req.headers.host}`)throw Error('Unauthorized');
+        if(!/^portfolio\/[a-z0-9-]{1,100}\/[a-zA-Z0-9_.-]{1,180}$/.test(pathname))throw Error('Invalid path');
+        return {allowedContentTypes:['image/jpeg','image/png','image/webp','image/gif','image/avif','video/mp4','video/webm','video/quicktime'],maximumSizeInBytes:50*1024*1024,addRandomSuffix:true,validUntil:Date.now()+5*60*1000};
+      },
+      onUploadCompleted:async()=>{}
+    });
+    return res.status(200).json(output);
+   }catch{throw error(400,'미디어 업로드를 승인할 수 없습니다.');}
+  }
   if(post){if(!String(req.headers['content-type']||'').startsWith('application/json')||req.headers.origin!==`https://${req.headers.host}`)throw error(403,'요청 출처가 올바르지 않습니다.');}
   if(post&&action==='login'){if(!adminConfigured())throw error(503,'관리자 인증 설정이 필요합니다.');const ip=loginLimit(req);if(typeof req.body?.password!=='string'||!equal(req.body.password,process.env.ADMIN_PASSWORD))throw error(401,'비밀번호가 올바르지 않습니다.');attempts.delete(ip);const s=(Date.now()+7200000)+'.'+crypto.randomBytes(24).toString('base64url');cookie(res,s+'.'+sign(s),7200);return res.status(200).json({ok:true});}
   if(post&&action==='logout'){cookie(res,'',0);return res.status(200).json({ok:true});}
   const isPublic=req.method==='GET'&&action==='public';if(!isPublic&&!session(req))throw error(401,'로그인이 필요합니다.');
   const t=await load(),{projects,profile}=decode(t),adminData=()=>({projects:projects.map(p=>({...p,version:version(p)})),profile,profileVersion:version(profile)});
-  if(isPublic)return res.status(200).json({projects:projects.filter(p=>p.published),profile});
+  if(isPublic)return res.status(200).json({projects:projects.filter(p=>p.published).map(({contributions,...p})=>p),profile:{...Object.fromEntries(scalar.map(k=>[k,profile[k]])),experience:profile.experience.filter(j=>/\bPresent\b/i.test(j.period)).map(j=>({name:j.name,period:j.period,roles:j.roles.map(r=>({title:r.title,period:r.period}))}))}});
   if(req.method==='GET'&&action==='admin')return res.status(200).json(adminData());
   if(!post)throw error(405,'지원되지 않는 요청입니다.');const b=req.body||{};
   if(action==='save-project'||action==='delete-project'){
@@ -59,7 +81,7 @@ module.exports=async function handler(req,res){
    const p=action==='save-project'?validateProject(b.project):null;if(p&&((slug&&slug!==p.slug)||(!slug&&projects.some(x=>x.slug===p.slug))))throw error(409,'slug가 이미 존재하거나 변경되었습니다.');
    if(!p&&!old)throw error(404,'프로젝트를 찾을 수 없습니다.');
    const rows=t.PROJECTS.slice(),i=rows.findIndex(r=>str(r[0])===slug);if(p){if(i>=0)rows[i]=projectRow(p);else rows.push(projectRow(p));}else rows.splice(i,1);
-   const media=t.MEDIA.filter(r=>str(r[0])!==(slug||p.slug));if(p)media.push(...p.links.map(l=>[p.slug,l.label,l.url]));await save(t,{PROJECTS:rows,MEDIA:media});
+   const media=t.MEDIA.filter(r=>str(r[0])!==(slug||p.slug));if(p)media.push(...p.links.map(l=>[p.slug,l.label,l.url,l.type]));await save(t,{PROJECTS:rows,MEDIA:media});
   }else if(action==='save-profile'){
    if(b.expected!==version(profile))throw error(409,'시트에서 프로필이 변경되었습니다. 새로고침 후 다시 편집해 주세요.');const p=validateProfile(b.content);await save(t,{PROFILE:[...scalar.map(k=>[k,p[k]]),...lists.map(k=>[k,join(p[k])])],EXPERIENCE:p.experience.flatMap(j=>j.roles.map(r=>[j.name,j.period,r.title,r.period,join(r.bullets)])),EDUCATION:p.education.map(e=>[e.name,e.period,e.detail])});
   }else throw error(404,'지원되지 않는 요청입니다.');return res.status(200).json({ok:true});

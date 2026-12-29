@@ -1,0 +1,8 @@
+{
+  "name": "hosuklee-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {"build":"node scripts/build.cjs"},
+  "dependencies": {"@vercel/blob":"^2.0.0"},
+  "devDependencies": {"esbuild":"^0.25.0"}
+}

@@ -3,28 +3,51 @@ const $=id=>document.getElementById(id),login=$('login'),editor=$('editor'),stat
 let rows=[],active=null,authorized=false,activeVersion=null,profileData=null,profileVersion=null;
 const profileEditor=$('profile-editor');
 const setStatus=s=>{status.textContent=s;};
-function linkRow(link={label:'',url:''}){
- const row=el('div','link-row'),label=el('input'),url=el('input'),remove=el('button','btn secondary','삭제');
- label.placeholder='표시 이름';label.value=link.label;label.setAttribute('aria-label','링크 표시 이름');
- url.type='url';url.placeholder='https://…';url.value=link.url;url.required=true;url.setAttribute('aria-label','링크 URL');
- remove.type='button';remove.addEventListener('click',()=>row.remove()); row.append(label,url,remove);$('link-list').append(row);
+function linkRow(link={label:'',url:'',type:'auto'}){
+ const row=el('div','media-editor-row'),label=el('input'),url=el('input'),type=el('select'),actions=el('div','actions');
+ label.placeholder='표시 이름';label.value=link.label;label.setAttribute('aria-label','미디어 이름');
+ url.type='url';url.placeholder='https://…';url.value=link.url;url.required=true;url.setAttribute('aria-label','미디어 URL');
+ for(const [v,n] of [['auto','자동'],['embed','임베드'],['image','이미지'],['video','영상'],['link','외부 링크']]){const option=el('option','',n);option.value=v;type.append(option);}
+ type.value=link.type||'auto';type.setAttribute('aria-label','미디어 종류');
+ for(const [name,fn] of [['↑',()=>{if(row.previousElementSibling)row.parentNode.insertBefore(row,row.previousElementSibling)}],['↓',()=>{if(row.nextElementSibling)row.parentNode.insertBefore(row.nextElementSibling,row)}],['삭제',()=>row.remove()]]){const b=el('button','btn secondary',name);b.type='button';b.addEventListener('click',fn);actions.append(b);}
+ row.append(label,url,type,actions);$('link-list').append(row);
 }
+let uploading=false;
+$('upload-start').addEventListener('click',async()=>{
+ if(uploading||!authorized)return;
+ const slug=editor.elements.slug.value.trim(),files=Array.from($('upload-file').files||[]);
+ if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)||slug.length>100){setStatus('먼저 프로젝트 slug를 입력해 주세요.');return;}
+ if(!files.length){setStatus('파일을 선택해 주세요.');return;}
+ if(files.some(f=>f.size>50*1024*1024)){setStatus('파일당 최대 50MB까지 업로드할 수 있습니다.');return;}
+ if(!confirm('이 파일들은 공개 URL로 저장됩니다. 공개할 권한이 있는 파일인가요?'))return;
+ uploading=true;$('upload-start').disabled=true;
+ try{
+  const {uploadMedia}=await import('/admin/blob-client.js');
+  for(const file of files){
+   const blob=await uploadMedia(file,slug,p=>setStatus(file.name+' · '+Math.round(p.percentage||0)+'%'));
+   if(!authorized||editor.elements.slug.value.trim()!==slug)throw Error('편집 중인 프로젝트가 바뀌었습니다. 업로드 파일은 Storage에서 확인해 주세요.');
+   linkRow({label:file.name,url:blob.url,type:file.type.startsWith('video/')?'video':'image'});
+  }
+  $('upload-file').value='';setStatus('업로드 완료. 저장 버튼을 눌러 프로젝트에 반영해 주세요.');
+ }catch(e){setStatus('업로드 실패: '+(e.message||'저장소 연결을 확인해 주세요.'));}
+ finally{uploading=false;$('upload-start').disabled=false;}
+});
 function list(){
  const root=$('project-list');root.replaceChildren();
  rows.sort((a,b)=>a.sort_order-b.sort_order||a.slug.localeCompare(b.slug)).forEach(p=>{const b=el('button',active===p.slug?'current':'',p.title+(p.published?'':' · Draft'));b.type='button';b.addEventListener('click',()=>open(p));root.append(b);});
 }
 function open(p=null){
- if(!authorized)return;
+ if(!authorized||uploading)return;
  active=p?.slug||null;activeVersion=p?.version||null;profileEditor.hidden=true;editor.hidden=false;$('preview-area').hidden=true;$('editor-title').textContent=p?'프로젝트 편집':'새 프로젝트';
- const d=p||{title:'',slug:'',client:'',period:'',category:'work',sort_order:rows.length*10,contributions:[],links:[],credits:'',published:false};
+ const d=p||{title:'',slug:'',client:'',period:'',category:'work',sort_order:rows.length*10,contributions:[],keywords:[],links:[],credits:'',published:false};
  for(const k of ['title','slug','client','period','category','sort_order','credits'])editor.elements[k].value=d[k]??'';
- editor.elements.slug.readOnly=!!p;editor.elements.contributions.value=(d.contributions||[]).join('\n');editor.elements.published.checked=!!d.published;
+ editor.elements.slug.readOnly=!!p;editor.elements.contributions.value=(d.contributions||[]).join('\n');editor.elements.keywords.value=(d.keywords||[]).join('\n');editor.elements.published.checked=!!d.published;
  $('link-list').replaceChildren();(d.links||[]).forEach(linkRow);$('delete').hidden=!p;list();
 }
 function readForm(){
- const f=editor.elements, links=Array.from($('link-list').children).map(row=>({label:row.children[0].value.trim(),url:row.children[1].value.trim()}));
+ const f=editor.elements, links=Array.from($('link-list').children).map(row=>({label:row.children[0].value.trim(),url:row.children[1].value.trim(),type:row.children[2].value}));
  if(links.some(l=>!safeUrl(l.url)))throw Error('링크에는 유효한 HTTPS URL을 입력해 주세요.');
- return {slug:f.slug.value.trim(),title:f.title.value.trim(),client:f.client.value.trim(),period:f.period.value.trim(),category:f.category.value,sort_order:Number(f.sort_order.value),contributions:f.contributions.value.split('\n').map(s=>s.trim()).filter(Boolean),links,credits:f.credits.value.trim(),published:f.published.checked};
+ return {slug:f.slug.value.trim(),title:f.title.value.trim(),client:f.client.value.trim(),period:f.period.value.trim(),category:f.category.value,sort_order:Number(f.sort_order.value),contributions:f.contributions.value.split('\n').map(s=>s.trim()).filter(Boolean),keywords:f.keywords.value.split('\n').map(s=>s.trim()).filter(Boolean),links,credits:f.credits.value.trim(),published:f.published.checked};
 }
 async function refresh(){
  if(!authorized)throw Error('로그인이 필요합니다.');
@@ -46,7 +69,7 @@ $('add-project').addEventListener('click',()=>open());$('add-link').addEventList
 editor.addEventListener('submit',async e=>{
  e.preventDefault();setStatus('저장 중…');
  try{
-  const data=readForm();if(!data.title||!data.contributions.length)throw Error('제목과 프로젝트 내용을 입력해 주세요.');
+  if(uploading)throw Error('업로드가 완료된 후 저장해 주세요.');const data=readForm();if(!data.title||!data.keywords.length)throw Error('제목과 키워드를 입력해 주세요.');
   if(!authorized)throw Error('로그인이 필요합니다.');
   await api('save-project',{method:'POST',body:{project:data,previousSlug:active,expected:activeVersion}});
   await refresh();open(rows.find(p=>p.slug===data.slug));setStatus('저장되었습니다.');
@@ -61,10 +84,10 @@ $('delete').addEventListener('click',async()=>{
  }catch(err){handle(err);}
 });
 $('preview').addEventListener('click',()=>{
- try{const d=readForm(),root=$('preview-area'),details=el('ul','contributions'),media=el('div','media-grid');d.contributions.forEach(s=>details.append(el('li','',s)));d.links.forEach(l=>{const card=mediaCard(l);if(card)media.append(card);});root.replaceChildren(el('h2','',d.title),details);if(d.credits)root.append(el('p','credits',d.credits));root.append(media);root.hidden=false;}catch(err){handle(err);}
+ try{const d=readForm(),root=$('preview-area'),details=el('div','keyword-line'),media=el('div','media-grid');d.keywords.forEach(s=>details.append(el('span','keyword',s)));d.links.forEach(l=>{const card=mediaCard(l);if(card)media.append(card);});root.replaceChildren(el('h2','',d.title),details);if(d.credits)root.append(el('p','credits',d.credits));root.append(media);root.hidden=false;}catch(err){handle(err);}
 });
 // Fail closed: without a configured auth backend this page cannot display editing controls.
-(async()=>{const c=await config();if(c?.adminConfigured){$('login-submit').disabled=false;try{await api('admin');authorized=true;await refresh();login.hidden=true;$('logout').hidden=false;}catch{authorized=false;}}else{$('notice').hidden=false;$('notice').textContent='관리자 인증은 아직 활성화되지 않았습니다. Google Sheets API 및 Vercel 관리자 설정 후 비밀번호로 로그인할 수 있습니다.';}})().catch(handle);
+(async()=>{const c=await config();$('upload-file').disabled=$('upload-start').disabled=!c?.blobConfigured;$('upload-note').textContent=c?.blobConfigured?'파일은 공개 URL로 저장되며, 프로젝트 저장 시 반영됩니다.':'직접 업로드는 Vercel Blob 저장소 연결 후 사용할 수 있습니다. URL 추가는 지금도 가능합니다.';if(c?.adminConfigured){$('login-submit').disabled=false;try{await api('admin');authorized=true;await refresh();login.hidden=true;$('logout').hidden=false;}catch{authorized=false;}}else{$('notice').hidden=false;$('notice').textContent='관리자 인증은 아직 활성화되지 않았습니다. Google Sheets API 및 Vercel 관리자 설정 후 비밀번호로 로그인할 수 있습니다.';}})().catch(handle);
 const lines=v=>String(v||'').split('\n').map(x=>x.trim()).filter(Boolean);
 function field(label,value='',multiline=false){
  const wrap=el('label','profile-field',label),input=el(multiline?'textarea':'input');
