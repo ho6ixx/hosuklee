@@ -3,7 +3,7 @@ const defaultKeywords=require('../keywords.json');
 const mediaTypes=['auto','embed','image','video','link'];
 const blobConfigured=()=>!!process.env.BLOB_READ_WRITE_TOKEN;
 const schema={PROJECTS:['slug','title','client','period','category','sort_order','published','contributions','credits','keywords'],MEDIA:['slug','label','url','type'],PROFILE:['key','value'],EXPERIENCE:['company','company_period','role','role_period','contributions'],EDUCATION:['school','period','detail']};
-const scalar=['name','korean_name','title','location','email','intro'], lists=['expertise','tools','languages'];
+const scalar=['name','korean_name','title','location','email','intro'], lists=['expertise','tools','languages'], flags=['show_experience','show_education'];
 const str=(v='')=>String(v??'').trim(), lines=v=>str(v).split(/\r?\n/).map(str).filter(Boolean), join=a=>a.join('\n');
 const version=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const error=(status,message)=>Object.assign(new Error(message),{status});
@@ -26,14 +26,14 @@ function decode(t){
  const projects=t.PROJECTS.filter(r=>str(r[0])).map(r=>({slug:str(r[0]),title:str(r[1]),client:str(r[2]),period:str(r[3]),category:str(r[4]),sort_order:Number(r[5])||0,published:r[6]===true||str(r[6]).toUpperCase()==='TRUE',contributions:lines(r[7]),credits:str(r[8]),keywords:lines(r[9]).length?lines(r[9]):defaultKeywords[str(r[0])]||[],links:t.MEDIA.filter(m=>str(m[0])===str(r[0])&&safeUrl(str(m[2]))).map(m=>({label:str(m[1]),url:str(m[2]),type:mediaTypes.includes(str(m[3]))?str(m[3]):'auto'}))}));
  if(new Set(projects.map(p=>p.slug)).size!==projects.length)throw error(502,'PROJECTS 시트의 slug 중복을 수정해 주세요.');
  projects.sort((a,b)=>a.sort_order-b.sort_order||a.slug.localeCompare(b.slug));
- const fields=Object.fromEntries(t.PROFILE.map(r=>[str(r[0]),r[1]])),profile={};scalar.forEach(k=>profile[k]=str(fields[k]));lists.forEach(k=>profile[k]=lines(fields[k]));profile.experience=[];
+ const fields=Object.fromEntries(t.PROFILE.map(r=>[str(r[0]),r[1]])),profile={};scalar.forEach(k=>profile[k]=str(fields[k]));lists.forEach(k=>profile[k]=lines(fields[k]));flags.forEach(k=>profile[k]=fields[k]===true||str(fields[k]).toUpperCase()==='TRUE');profile.experience=[];
  for(const r of t.EXPERIENCE){if(!str(r[0]))continue;let job=profile.experience.find(j=>j.name===str(r[0])&&j.period===str(r[1]));if(!job){job={name:str(r[0]),period:str(r[1]),roles:[]};profile.experience.push(job);}job.roles.push({title:str(r[2]),period:str(r[3]),bullets:lines(r[4])});}
  profile.education=t.EDUCATION.filter(r=>str(r[0])).map(r=>({name:str(r[0]),period:str(r[1]),detail:str(r[2])}));return {projects,profile};
 }
 function validText(v,max=500){if(typeof v!=='string'||v.length>max)throw error(400,'입력 길이 또는 형식을 확인해 주세요.');return str(v);}
 function validList(v,max=100){if(!Array.isArray(v)||v.length>max)throw error(400,'목록 길이를 확인해 주세요.');return v.map(x=>validText(x,2000)).filter(Boolean);}
 function validateProject(p){if(!p||!/^\w[\w-]{0,99}$/.test(p.slug)||! /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.slug)||!['work','additional','music'].includes(p.category)||!Number.isInteger(p.sort_order)||p.sort_order<0||p.sort_order>100000||typeof p.published!=='boolean'||!Array.isArray(p.links)||p.links.length>100)throw error(400,'프로젝트 필드를 확인해 주세요.');const x={slug:p.slug,title:validText(p.title,180),client:validText(p.client,150),period:validText(p.period,100),category:p.category,sort_order:p.sort_order,published:p.published,contributions:validList(p.contributions),credits:validText(p.credits),keywords:validList(p.keywords||[],20).map(k=>validText(k,100)),links:p.links.map(l=>{const url=validText(l.url,2000);if(!safeUrl(url))throw error(400,'HTTPS 링크만 입력해 주세요.');return {label:validText(l.label),url,type:mediaTypes.includes(l.type)?l.type:'auto'};})};if(!x.title||!x.keywords.length)throw error(400,'제목과 키워드를 입력해 주세요.');return x;}
-function validateProfile(p){if(!p||!Array.isArray(p.experience)||p.experience.length>50||!Array.isArray(p.education)||p.education.length>50)throw error(400,'프로필 형식을 확인해 주세요.');const x={};scalar.forEach(k=>x[k]=validText(p[k],k==='intro'?4000:500));lists.forEach(k=>x[k]=validList(p[k]));x.experience=p.experience.map(j=>{if(!Array.isArray(j.roles)||!j.roles.length||j.roles.length>20)throw error(400,'경력에 직함을 입력해 주세요.');return {name:validText(j.name),period:validText(j.period),roles:j.roles.map(r=>({title:validText(r.title),period:validText(r.period),bullets:validList(r.bullets)}))};});x.education=p.education.map(e=>({name:validText(e.name),period:validText(e.period),detail:validText(e.detail,2000)}));if(!x.name||!x.title||!x.intro||!/^\S+@\S+\.\S+$/.test(x.email)||x.experience.some(j=>!j.name||j.roles.some(r=>!r.title))||x.education.some(e=>!e.name))throw error(400,'필수 프로필 항목을 확인해 주세요.');return x;}
+function validateProfile(p){if(!p||!Array.isArray(p.experience)||p.experience.length>50||!Array.isArray(p.education)||p.education.length>50)throw error(400,'프로필 형식을 확인해 주세요.');const x={};scalar.forEach(k=>x[k]=validText(p[k],k==='intro'?4000:500));lists.forEach(k=>x[k]=validList(p[k]));flags.forEach(k=>{if(typeof p[k]!=='boolean')throw error(400,'공개 설정을 확인해 주세요.');x[k]=p[k];});x.experience=p.experience.map(j=>{if(!Array.isArray(j.roles)||!j.roles.length||j.roles.length>20)throw error(400,'경력에 직함을 입력해 주세요.');return {name:validText(j.name),period:validText(j.period),roles:j.roles.map(r=>({title:validText(r.title),period:validText(r.period),bullets:validList(r.bullets)}))};});x.education=p.education.map(e=>({name:validText(e.name),period:validText(e.period),detail:validText(e.detail,2000)}));if(!x.name||!x.title||!x.intro||!/^\S+@\S+\.\S+$/.test(x.email)||x.experience.some(j=>!j.name||j.roles.some(r=>!r.title))||x.education.some(e=>!e.name))throw error(400,'필수 프로필 항목을 확인해 주세요.');return x;}
 function writeRows(tab,old,rows){const width=schema[tab].length,n=Math.max(old.length,rows.length);if(n>999)throw error(400,'시트에 데이터가 너무 많습니다.');if(!n)return null;return {range:tab+'!A2:'+String.fromCharCode(64+width)+(n+1),values:Array.from({length:n},(_,i)=>Array.from({length:width},(_,j)=>rows[i]?.[j]??''))};}
 function projectRow(p){return [p.slug,p.title,p.client,p.period,p.category,p.sort_order,p.published,join(p.contributions),p.credits,join(p.keywords)];}
 async function save(t,updates){const data=Object.entries(updates).map(([k,v])=>writeRows(k,t[k],v)).filter(Boolean);if(data.length)await google('/values:batchUpdate',{valueInputOption:'RAW',data});}
@@ -72,7 +72,11 @@ module.exports=async function handler(req,res){
   if(post&&action==='logout'){cookie(res,'',0);return res.status(200).json({ok:true});}
   const isPublic=req.method==='GET'&&action==='public';if(!isPublic&&!session(req))throw error(401,'로그인이 필요합니다.');
   const t=await load(),{projects,profile}=decode(t),adminData=()=>({projects:projects.map(p=>({...p,version:version(p)})),profile,profileVersion:version(profile)});
-  if(isPublic)return res.status(200).json({projects:projects.filter(p=>p.published).map(({contributions,...p})=>p),profile:{...Object.fromEntries(scalar.map(k=>[k,profile[k]])),experience:profile.experience.filter(j=>/\bPresent\b/i.test(j.period)).map(j=>({name:j.name,period:j.period,roles:j.roles.map(r=>({title:r.title,period:r.period}))}))}});
+  if(isPublic){
+   const current=profile.experience.filter(j=>/\bPresent\b/i.test(j.period)).map(j=>({name:j.name,period:j.period,roles:j.roles.map(r=>({title:r.title,period:r.period}))}));
+   const publicProfile={...Object.fromEntries([...scalar,...flags].map(k=>[k,profile[k]])),current,experience:profile.show_experience?profile.experience:[],education:profile.show_education?profile.education:[]};
+   return res.status(200).json({projects:projects.filter(p=>p.published).map(({contributions,...p})=>p),profile:publicProfile});
+  }
   if(req.method==='GET'&&action==='admin')return res.status(200).json(adminData());
   if(!post)throw error(405,'지원되지 않는 요청입니다.');const b=req.body||{};
   if(action==='save-project'||action==='delete-project'){
@@ -83,7 +87,7 @@ module.exports=async function handler(req,res){
    const rows=t.PROJECTS.slice(),i=rows.findIndex(r=>str(r[0])===slug);if(p){if(i>=0)rows[i]=projectRow(p);else rows.push(projectRow(p));}else rows.splice(i,1);
    const media=t.MEDIA.filter(r=>str(r[0])!==(slug||p.slug));if(p)media.push(...p.links.map(l=>[p.slug,l.label,l.url,l.type]));await save(t,{PROJECTS:rows,MEDIA:media});
   }else if(action==='save-profile'){
-   if(b.expected!==version(profile))throw error(409,'시트에서 프로필이 변경되었습니다. 새로고침 후 다시 편집해 주세요.');const p=validateProfile(b.content);await save(t,{PROFILE:[...scalar.map(k=>[k,p[k]]),...lists.map(k=>[k,join(p[k])])],EXPERIENCE:p.experience.flatMap(j=>j.roles.map(r=>[j.name,j.period,r.title,r.period,join(r.bullets)])),EDUCATION:p.education.map(e=>[e.name,e.period,e.detail])});
+   if(b.expected!==version(profile))throw error(409,'시트에서 프로필이 변경되었습니다. 새로고침 후 다시 편집해 주세요.');const p=validateProfile(b.content);await save(t,{PROFILE:[...scalar.map(k=>[k,p[k]]),...lists.map(k=>[k,join(p[k])]),...flags.map(k=>[k,p[k]])],EXPERIENCE:p.experience.flatMap(j=>j.roles.map(r=>[j.name,j.period,r.title,r.period,join(r.bullets)])),EDUCATION:p.education.map(e=>[e.name,e.period,e.detail])});
   }else throw error(404,'지원되지 않는 요청입니다.');return res.status(200).json({ok:true});
  }catch(e){return res.status(e.status||500).json({message:e.status?e.message:'CMS 요청을 처리할 수 없습니다.'});}
 };

@@ -43,3 +43,19 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 
 /* Project titles use the entire detail width; JS fits the actual text. */
 .detail-head h1{max-width:none;width:100%;font-size:clamp(36px,8vw,120px);line-height:1.02;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+
+
+/* Optional About sections and fixed public footer */
+.visibility-settings{display:grid;gap:12px;margin:0 0 20px}
+.visibility-settings .inline{cursor:pointer}
+.visibility-settings input{width:auto}
+.about-resume{border-top:1px solid var(--ink);margin-top:42px;padding-top:24px;letter-spacing:0}
+.about-resume>h3{font-size:14px;font-weight:600;margin-bottom:20px}
+.about-resume .career-row:first-of-type{border-top:0}
+.about-resume .career-row{line-height:1.5}
+.about-resume .career-period{font-size:12px;margin-bottom:8px}
+.about-resume .career-meta{overflow-wrap:anywhere}
+.public-page{padding-bottom:64px}
+.public-page .footer{position:fixed;bottom:0;left:0;width:100%;z-index:20;align-items:center;gap:12px;padding:14px max(50px,calc((100% - var(--max))/2)) max(14px,env(safe-area-inset-bottom));background:var(--bg)}
+#kst-clock{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+@media(max-width:750px){.public-page .footer{font-size:11px;gap:6px;padding-inline:18px}.about-resume{margin-top:32px}.public-page{padding-bottom:74px}}

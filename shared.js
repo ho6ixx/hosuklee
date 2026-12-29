@@ -67,3 +67,17 @@ const Portfolio = (() => {
   const profile=async()=> (await publicData()).profile;
   return {el,safeUrl,provider,mediaCard,mediaType,isVisual,config,api,projects,profile};
 })();
+
+
+// The public footer always uses Seoul time, regardless of visitor timezone.
+(function startKstClock(){
+ const clock=document.getElementById('kst-clock');if(!clock)return;
+ const formatter=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
+ function tick(){
+  const now=new Date(),p=Object.fromEntries(formatter.formatToParts(now).map(x=>[x.type,x.value]));
+  clock.textContent=p.year+'-'+p.month+'-'+p.day+' '+p.hour+':'+p.minute+':'+p.second+' '+p.dayPeriod+' KST';
+  clock.dateTime=now.toISOString();
+  setTimeout(tick,1000-Date.now()%1000);
+ }
+ tick();
+})();

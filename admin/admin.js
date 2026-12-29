@@ -97,7 +97,12 @@ function action(label,fn){const b=el('button','btn secondary',label);b.type='but
 let profileRead=null;
 function renderProfileEditor(p){
  const root=$('profile-fields');root.replaceChildren();
- const inputs={},sections={};
+ const inputs={},sections={},visibility={};
+ const settings=el('fieldset','visibility-settings');settings.append(el('legend','','About 공개 설정'));
+ for(const [k,label] of [['show_experience','경력 전체 공개 (Experience)'],['show_education','학력 공개 (Education)']]){
+   const wrap=el('label','inline'),input=el('input');input.type='checkbox';input.checked=p[k]===true;input.setAttribute('role','switch');visibility[k]=input;wrap.append(input,el('span','',label));settings.append(wrap);
+ }
+ settings.append(el('p','mini','OFF 상태에서도 원본은 보존됩니다. Currently는 유지되며, 프로필 저장 후 반영됩니다.'));root.append(settings);
  for(const [k,label] of [['name','영문 이름'],['korean_name','한글 이름'],['title','직함'],['location','지역'],['email','이메일'],['intro','소개문']]){
    const f=field(label,p[k]||'',k==='intro');inputs[k]=f.input;root.append(f.wrap);
  }
@@ -124,7 +129,7 @@ function renderProfileEditor(p){
    row.read=()=>({name:name.input.value.trim(),period:period.input.value.trim(),detail:detail.input.value.trim()});schools.append(row);
  }
  (p.education||[]).forEach(schoolRow);education.append(action('+ 학력 추가',()=>schoolRow()));root.append(education);
- profileRead=()=>({...Object.fromEntries(Object.entries(inputs).map(([k,input])=>[k,input.value.trim()])),...Object.fromEntries(Object.entries(sections).map(([k,input])=>[k,lines(input.value)])),experience:Array.from(jobs.children).map(j=>j.read()),education:Array.from(schools.children).map(j=>j.read())});
+ profileRead=()=>({...Object.fromEntries(Object.entries(visibility).map(([k,input])=>[k,input.checked])),...Object.fromEntries(Object.entries(inputs).map(([k,input])=>[k,input.value.trim()])),...Object.fromEntries(Object.entries(sections).map(([k,input])=>[k,lines(input.value)])),experience:Array.from(jobs.children).map(j=>j.read()),education:Array.from(schools.children).map(j=>j.read())});
 }
 $('edit-profile').addEventListener('click',async()=>{
  if(!authorized)return;

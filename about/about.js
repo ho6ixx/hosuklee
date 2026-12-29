@@ -5,10 +5,33 @@ profile().then(p=>{
  const role=el('div','about-role');role.append(el('p','',p.title),el('p','muted',p.location));
  const intro=el('p','about-intro',p.intro);
  root.replaceChildren(identity,role,intro);
- const current=(p.experience||[]).filter(j=>/\bPresent\b/i.test(j.period));
+ const current=p.current||(p.experience||[]).filter(j=>/\bPresent\b/i.test(j.period));
  if(current.length){
   const block=el('section','about-current');block.append(el('h3','','Currently'));
   for(const j of current) for(const r of j.roles||[])if(!r.period||/\bPresent\b/i.test(r.period))block.append(el('p','',j.name+' — '+r.title));
+  root.append(block);
+ }
+ if(p.show_experience&&(p.experience||[]).length){
+  const block=el('section','about-resume');block.append(el('h3','','Experience'));
+  for(const job of p.experience){
+   const row=el('div','career-row'),meta=el('div','career-meta'),roles=el('div');
+   meta.append(el('strong','',job.name),el('span','muted',job.period));
+   for(const r of job.roles||[]){
+    const role=el('div','career-role');role.append(el('h4','',r.title));
+    if(r.period)role.append(el('p','career-period',r.period));
+    if(r.bullets?.length){const ul=el('ul','profile-list');for(const b of r.bullets)ul.append(el('li','',b));role.append(ul);}
+    roles.append(role);
+   }
+   row.append(meta,roles);block.append(row);
+  }
+  root.append(block);
+ }
+ if(p.show_education&&(p.education||[]).length){
+  const block=el('section','about-resume');block.append(el('h3','','Education'));
+  for(const school of p.education){
+   const row=el('div','career-row'),meta=el('div','career-meta');
+   meta.append(el('strong','',school.name),el('span','muted',school.period));row.append(meta,el('p','',school.detail));block.append(row);
+  }
   root.append(block);
  }
  if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email)){
