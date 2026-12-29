@@ -40,3 +40,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 
 /* Strict two-color interface; media retain original colors. */
 .hero>div{max-width:100%}.muted{color:var(--ink)}.admin input:disabled,.admin button:disabled{background:var(--bg);color:var(--ink);border-style:dashed;cursor:not-allowed}
+
+/* Project titles use the entire detail width; JS fits the actual text. */
+.detail-head h1{max-width:none;width:100%;font-size:clamp(36px,8vw,120px);line-height:1.02;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}

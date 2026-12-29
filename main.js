@@ -10,6 +10,7 @@ function row(p){
   a.append(meta,name,icon);return a;
 }
 function showHome(){
+  titleObserver?.disconnect();
   if(!document.querySelector('#work-list'))main.innerHTML=home;
   for(const [id,type] of [['work-list','work'],['additional-list','additional'],['music-list','music']]){
     const list=document.getElementById(id);list.replaceChildren();
@@ -17,6 +18,44 @@ function showHome(){
     if(!list.childElementCount)list.append(el('p','muted','No projects published yet.'));
   }
   renderProfile();
+}
+// Fit each title to its available width, with readable wrapping for long names.
+let titleObserver;
+function fitProjectTitle(title){
+  titleObserver?.disconnect();
+  let lastWidth=0;
+  function fit(){
+    if(!title.isConnected)return;
+    const width=title.clientWidth;
+    if(!width||width===lastWidth)return;
+    lastWidth=width;
+    const range=document.createRange();range.selectNodeContents(title);
+    title.style.whiteSpace='nowrap';
+    function largest(maxLines){
+      let lo=1,hi=width;
+      for(let i=0;i<18;i++){
+        const size=(lo+hi)/2;title.style.fontSize=size+'px';
+        const rect=range.getBoundingClientRect();
+        const fits=rect.width<=width-1&&title.scrollWidth<=width+1&&title.offsetHeight<=size*1.02*maxLines+2;
+        if(fits)lo=size;else hi=size;
+      }
+      return Math.floor(lo*10)/10;
+    }
+    const single=largest(1);
+    if(single>=Math.max(28,width*.055)){
+      title.style.fontSize=single+'px';
+    }else{
+      title.style.whiteSpace='normal';
+      const double=largest(2);
+      title.style.fontSize=Math.max(22,double)+'px';
+    }
+    title.style.whiteSpace='';
+  }
+  fit();
+  if(typeof ResizeObserver!=='undefined'){
+    titleObserver=new ResizeObserver(fit);titleObserver.observe(title);
+  }
+  document.fonts?.ready.then(()=>{lastWidth=0;fit();});
 }
 function showProject(p){
   const section=el('article','detail');
@@ -37,7 +76,7 @@ function showProject(p){
     if(links.childElementCount)media.append(links);
     section.append(media);
   }
-  main.replaceChildren(section);document.title=p.title+' — HOSUK LEE';window.scrollTo(0,0);
+  main.replaceChildren(section);fitProjectTitle(head.querySelector('h1'));document.title=p.title+' — HOSUK LEE';window.scrollTo(0,0);
 }
 function route(){
   const hash=location.hash;
