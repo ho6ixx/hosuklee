@@ -1,0 +1,155 @@
+{
+  "name": "HOSUK LEE",
+  "korean_name": "이호석",
+  "title": "Creative Marketing & Live Events Project Manager",
+  "location": "Seoul, KR",
+  "email": "ho6ixx@gmail.com",
+  "intro": "I turn creative strategy into real-world brand experiences. Working at the intersection of music, culture and brands, I bring ideas to life through creative planning, live production and global collaboration.",
+  "expertise": [
+    "Creative Marketing & Brand Experience",
+    "Live Production & Event Management",
+    "Music Content Planning & Localization",
+    "Global Project & Partnership Management"
+  ],
+  "tools": [
+    "Generative AI & Workflow Integration",
+    "AI-Assisted Coding & Prototyping",
+    "Figma",
+    "Adobe Premiere Pro (Basic)",
+    "Google Workspace, Microsoft Office, Slack",
+    "SQL, Shopify, ERP"
+  ],
+  "languages": [
+    "Korean — Native",
+    "English — Working Proficiency",
+    "Japanese — Working Proficiency",
+    "Russian — Basic"
+  ],
+  "experience": [
+    {
+      "name": "TELEPORT",
+      "period": "Jan 2026 – Present",
+      "roles": [
+        {
+          "title": "Project Manager",
+          "period": "",
+          "bullets": [
+            "라이브 공연 및 퍼포먼스 프로그램을 중심으로 글로벌 브랜드의 오프라인 마케팅 캠페인 기획 및 실행",
+            "캠페인 콘셉트 개발, 공간 설계, 브랜드 체험 프로그램 및 소비자 경험 기획",
+            "라이브 공연 프로그램 기획, 무대 연출 및 공연 제작 파트너사와의 협업",
+            "프로젝트별 운영 계획 수립 및 현장 운영 관리",
+            "클라이언트, 아티스트 소속사, 관계 기관 및 제작·운영 파트너사와의 커뮤니케이션 및 프로젝트 관리"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "MAKEUS (dingo)",
+      "period": "Apr 2024 – Oct 2025",
+      "roles": [
+        {
+          "title": "Global Channel Project Manager",
+          "period": "",
+          "bullets": [
+            "딩고 IP 기반 글로벌 음악 콘텐츠 사업 및 해외 시장 진출 프로젝트 담당",
+            "국가별 음악 시장과 미디어 소비 환경 분석을 통한 콘텐츠 현지화 전략 수립",
+            "현지 음악 콘텐츠 채널 구축, 론칭 및 운영",
+            "현지 아티스트, 레이블, 콘텐츠 제작사 및 사업 파트너사와의 협업",
+            "국가별 프로젝트 기획부터 콘텐츠 제작 및 채널 운영에 이르는 프로젝트 관리"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "WORKSOUT",
+      "period": "Feb 2021 – Feb 2024",
+      "roles": [
+        {
+          "title": "Global Store Project Manager",
+          "period": "Sep 2022 – Feb 2024",
+          "bullets": [
+            "Shopify 기반 글로벌 및 일본 온라인 스토어 운영 전략 수립 및 실행",
+            "취급 브랜드의 해외 판권 관련 리스크 검토 및 브랜드 담당자와의 조율",
+            "자사 물류 및 외부 배송사와의 협업을 통한 배송 운영 효율화",
+            "SQL을 활용한 고객 데이터 추출 및 가공을 통한 마케팅팀 캠페인 지원",
+            "국내 웍스아웃 및 칼하트윕 온라인 스토어 웹·앱 기능 기획 및 구현",
+            "자체 브랜드 온라인 스토어 웹·모바일 기능 및 UI 기획(NOSTASY 등)"
+          ]
+        },
+        {
+          "title": "Customer Experience Specialist",
+          "period": "Feb 2021 – Sep 2022",
+          "bullets": [
+            "분산된 고객 상담 채널에 통합 솔루션 도입 및 상담 효율 개선(채널톡)",
+            "고객 상담 이력 기반 챗봇 서비스 기획 및 운영",
+            "위탁 스토어 운영 및 CS 총괄",
+            "다수의 위탁 스토어 운영 효율화를 위한 통합 솔루션 도입(사방넷)"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PRIRODA",
+      "period": "Oct 2020 – Feb 2021",
+      "roles": [
+        {
+          "title": "Business Partner",
+          "period": "",
+          "bullets": [
+            "친환경 브랜드 타몬(THAMON)의 국내 독점 총판 운영 관리",
+            "온·오프라인 스토어 입점 영업 및 상품 진열 관리(아이디어스, 롭스 등)",
+            "머천다이징, 마케팅용 상품 촬영 및 콘텐츠 제작",
+            "상품 검수, 자사 판매 채널 주문 처리 및 입출고 관리",
+            "소셜 미디어 채널 운영 및 이벤트 기획·진행"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Appro, Inc.",
+      "period": "Feb 2020 – Oct 2020",
+      "roles": [
+        {
+          "title": "Site Operations Manager",
+          "period": "",
+          "bullets": [
+            "미국 앨라배마주 소재 물류 창고 현장 운영 총괄 및 운영 효율 개선",
+            "자체 WMS 기반 재고 및 주문 처리 관리",
+            "파트너사 협업을 통한 입출고 프로세스 관리",
+            "현대글로비스 등 파트너사 대상 100명 이상의 아웃소싱 인력 운영 및 업무 효율 관리"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "NAVER",
+      "period": "Dec 2019 – Feb 2020",
+      "roles": [
+        {
+          "title": "Business Support (Part-time)",
+          "period": "",
+          "bullets": [
+            "네이버 지식iN 엑스퍼트 파트너 소싱, 커뮤니케이션 및 영업 지원"
+          ]
+        }
+      ]
+    }
+  ],
+  "education": [
+    {
+      "name": "Yonsei University",
+      "period": "Mar 2012 – Feb 2020",
+      "detail": "B.A. in Russian Language & Literature / 노어노문학과 학사"
+    },
+    {
+      "name": "St. Petersburg State University",
+      "period": "2018",
+      "detail": "Exchange Program / 교환학생"
+    },
+    {
+      "name": "Suwon Academy of World Languages",
+      "period": "Mar 2009 – Feb 2012",
+      "detail": "English Major / 영어과"
+    }
+  ]
+}
