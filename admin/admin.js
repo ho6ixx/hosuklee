@@ -126,7 +126,7 @@ $('upload-start').addEventListener('click',async()=>{
  finally{uploading=false;$('upload-start').disabled=false;}
 });
 let reordering=false,writingProject=false,dragged=null;
-const projectCategories=[['work','PROJECTS'],['additional','INDEPENDENT'],['music','MUSIC & CULTURE']];
+const projectCategories=[['work','PROJECTS'],['additional','INDEPENDENT'],['music','MUSIC']];
 const groupRows=category=>rows.filter(p=>p.category===category).sort((a,b)=>a.sort_order-b.sort_order||a.slug.localeCompare(b.slug));
 function clearDropMarkers(){document.querySelectorAll('.drop-before,.drop-after,.dragging').forEach(x=>x.classList.remove('drop-before','drop-after','dragging'));}
 async function reorder(category,ordered){
@@ -299,7 +299,7 @@ function renderProfileEditor(p){
   addGroup(parent,title,box,advanced);
  }
  const display=el('fieldset','site-settings-group'),contact=el('fieldset','site-settings-group');
- for(const [k,label,def] of [['work_heading','Projects 제목','PROJECTS'],['work_heading_url','Projects 제목 링크 (선택)',''],['additional_heading','Independent 제목','INDEPENDENT'],['additional_heading_url','Independent 제목 링크 (선택)',''],['music_heading','Music & Culture 제목','MUSIC & CULTURE'],['music_heading_url','Music & Culture 제목 링크 (선택)',''],['contact_label','Contact 표시 문구','Contact ↗'],['contact_url','Contact 연결 주소 (선택)','']]){
+ for(const [k,label,def] of [['work_heading','Projects 제목','PROJECTS'],['work_heading_url','Projects 제목 링크 (선택)',''],['additional_heading','Independent 제목','INDEPENDENT'],['additional_heading_url','Independent 제목 링크 (선택)',''],['music_heading','Music 제목','MUSIC'],['music_heading_url','Music 제목 링크 (선택)',''],['contact_label','Contact 표시 문구','Contact ↗'],['contact_url','Contact 연결 주소 (선택)','']]){
   const f=field(label,p[k]??def);f.input.maxLength=k.endsWith('_url')?2000:120;inputs[k]=f.input;(k.startsWith('contact_')?contact:display).append(f.wrap);
  }
  addGroup(homePanel,'섹션 제목 및 링크',display,true);addGroup(sitePanel,'Contact',contact,false);
