@@ -1,0 +1,25 @@
+/* Shared settings schema for the browser and the CMS API. */
+(function(root){
+ const fields=[
+ ['site_name','사이트 이름','HOSUK LEE.'],['footer_text','카피라이트','© HOSUK LEE'],['seo_title','브라우저 / 검색 제목','HOSUK LEE — Portfolio'],['seo_description','검색 설명','Creative marketing, live production and music content by Hosuk Lee.'],['favicon_url','파비콘 HTTPS URL',''],
+ ['nav_work','메뉴: Projects','PROJECTS'],['nav_additional','메뉴: Independent','INDEPENDENT'],['nav_music','메뉴: Music','MUSIC'],['nav_about','메뉴: About','ABOUT'],['about_heading','About 제목','About'],['current_heading','Currently 제목','Currently'],['experience_heading','Experience 제목','Experience'],['education_heading','Education 제목','Education'],['back_label','상세 이전 링크','← All projects'],
+ ['hero_text','메인 헤드라인 (줄바꿈 가능)','Music.\nCulture.\nBrand experiences.','textarea'],['show_hero','메인 헤드라인 노출',false,'bool'],['show_client','메인 클라이언트 노출',false,'bool'],['show_hover_cover','마우스 호버 대표 이미지',true,'bool'],['show_clock','KST 시계 표시',true,'bool'],['show_work','Projects 노출',true,'bool'],['show_additional','Independent 노출',true,'bool'],['show_music','Music 노출',true,'bool'],
+ ['section_order','메인 섹션 순서','work,additional,music','order'],
+ ['page_gutter','좌우 여백 (%)',3,'number',2,8],['section_column','섹션 타이틀 너비 (%)',20,'number',15,35],['project_font','프로젝트 제목 최대 크기 (px)',54,'number',28,80],['project_gap','프로젝트 제목 사이 간격 (px)',8,'number',0,36],['section_gap','섹션 간격 (px)',110,'number',40,180],['project_line_height','프로젝트 제목 행간 (%)',112,'number',100,150],['media_gap','상세 미디어 간격 (px)',20,'number',8,60]
+ ];
+ const defaults=Object.fromEntries(fields.map(([k,l,v])=>[k,v]));
+ const orders=['work,additional,music','work,music,additional','additional,work,music','additional,music,work','music,work,additional','music,additional,work'];
+ function normalize(input={}){
+  const out={};for(const [k,l,v,type,min,max] of fields){
+   const x=input[k];
+   if(type==='bool')out[k]=x===undefined||x===null||x===''?v:x===true||String(x).toUpperCase()==='TRUE';
+   else if(type==='number'){const n=x===''||x==null?NaN:Number(x);out[k]=Number.isFinite(n)?Math.min(max,Math.max(min,n)):v;}
+   else if(type==='order')out[k]=orders.includes(x)?x:v;
+   else out[k]=typeof x==='string'&&x.trim()?x.trim().slice(0,k.endsWith('_url')?2000:k==='hero_text'||k==='seo_description'?1000:180):v;
+  }return out;
+ }
+ const mediaModes=['auto','embed','inline','overlay','link'],mediaWidths=['auto','full','half','third'],mediaRatios=['original','16:9','4:5','1:1','9:16'];
+ function mediaOptions(item={}){return {display_mode:mediaModes.includes(item.display_mode)?item.display_mode:'auto',width:mediaWidths.includes(item.width)?item.width:'auto',ratio:mediaRatios.includes(item.ratio)?item.ratio:'original'};}
+ const settings={fields,defaults,orders,normalize,mediaModes,mediaWidths,mediaRatios,mediaOptions};
+ if(typeof module==='object'&&module.exports)module.exports=settings;else root.SiteSettings=settings;
+})(typeof globalThis!=='undefined'?globalThis:this);

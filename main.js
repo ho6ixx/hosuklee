@@ -2,21 +2,28 @@ const {el,projects,mediaCard}=Portfolio;
 const main=document.querySelector('#main');
 const home=main.innerHTML;
 let records=[],profileData=null;
+let siteSettings=SiteSettings.defaults;
+function coverFor(p){
+  return Portfolio.safeUrl(p.cover_url)|| (p.links||[]).map(l=>Portfolio.safeUrl(l.cover_url)||(Portfolio.mediaType(l)==='image'?Portfolio.safeUrl(l.url):null)).find(Boolean);
+}
 function row(p){
   const a=el('a','project-row');a.href='#project/'+encodeURIComponent(p.slug);
-  const meta=el('div','project-meta');if(p.client)meta.append(el('span','',p.client));
-  if(profileData?.show_project_period&&p.period)meta.append(el('span','muted',p.period));
-  const name=el('h3','',p.title);
-  const icon=el('span','arrow','↗');icon.setAttribute('aria-hidden','true');
-  a.append(meta,name,icon);return a;
+  const name=el('h3','',p.title);a.append(name);
+  if(siteSettings.show_client||profileData?.show_project_period){
+    const meta=el('div','project-meta');if(siteSettings.show_client&&p.client)meta.append(el('span','',p.client));
+    if(profileData?.show_project_period&&p.period)meta.append(el('span','',p.period));if(meta.childElementCount)a.append(meta);
+  }
+  const cover=siteSettings.show_hover_cover&&coverFor(p);
+  if(cover){const image=el('img','project-hover-image');image.alt='';image.loading='lazy';image.referrerPolicy='no-referrer';a.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')image.src=cover.href;},{once:true});image.addEventListener('error',()=>image.remove());a.append(image);}
+  return a;
 }
 function showHome(){
   titleObserver?.disconnect();
   if(!document.querySelector('#work-list'))main.innerHTML=home;
-  for(const [id,type] of [['work-list','work'],['additional-list','additional'],['music-list','music']]){
-    const list=document.getElementById(id);list.replaceChildren();
-    records.filter(p=>p.category===type).forEach(p=>list.append(row(p)));
-    if(!list.childElementCount)list.append(el('p','muted','No projects published yet.'));
+  const hero=document.querySelector('.hero');hero.hidden=!siteSettings.show_hero;hero.querySelector('h1').textContent=siteSettings.hero_text;
+  for(const type of siteSettings.section_order.split(',')){
+    const section=document.getElementById(type);main.append(section);section.hidden=!siteSettings['show_'+type];
+    const list=document.getElementById(type+'-list');list.replaceChildren();records.filter(p=>p.category===type).forEach(p=>list.append(row(p)));
   }
   renderProfile();
 }
@@ -60,7 +67,7 @@ function fitProjectTitle(title){
 }
 function showProject(p){
   const section=el('article','detail');
-  const back=el('a','back','← All projects');back.href=p.category==='music'?'#music':p.category==='additional'?'#additional':'#work';
+  const back=el('a','back',siteSettings.back_label);back.href=p.category==='music'?'#music':p.category==='additional'?'#additional':'#work';
   const head=el('div','detail-head'),meta=[p.client,profileData?.show_project_period?p.period:''].filter(Boolean).join(' / ');
   if(meta)head.append(el('p','eyebrow',meta));head.append(el('h1','',p.title));
   const keywords=el('div','keyword-line');
@@ -69,16 +76,16 @@ function showProject(p){
   if(keywords.childElementCount)section.append(keywords);
   if(p.credits)section.append(el('p','detail-credits',p.credits));
   if(p.links?.length){
-    const media=el('section','media-section visual-section'),grid=el('div','media-grid visual-grid'),links=el('div','external-links');
+    const media=el('section','media-section visual-section'),grid=el('div','media-grid visual-grid');
     for(const l of p.links){
       const card=mediaCard(l);if(!card)continue;
-      if(Portfolio.isVisual(l))grid.append(card);else links.append(card);
+      grid.append(card);
     }
     if(grid.childElementCount)media.append(grid);
-    if(links.childElementCount)media.append(links);
+    
     section.append(media);
   }
-  main.replaceChildren(section);fitProjectTitle(head.querySelector('h1'));document.title=p.title+' — HOSUK LEE';window.scrollTo(0,0);
+  main.replaceChildren(section);fitProjectTitle(head.querySelector('h1'));document.title=p.title+' — '+siteSettings.site_name;window.scrollTo(0,0);
 }
 function route(){
   const hash=location.hash;
@@ -89,7 +96,7 @@ function route(){
     if(p){showProject(p);return;}
     showHome(); location.hash='work';return;
   }
-  document.title='HOSUK LEE — Portfolio';showHome();
+  document.title=siteSettings.seo_title;showHome();
   const target=['#work','#additional','#music'].includes(hash)?document.querySelector(hash):null;
   if(target)target.scrollIntoView();
 }
@@ -97,12 +104,11 @@ function renderProfile(){
   if(!profileData)return;
   const p=profileData;
   document.querySelector('#hero-title').textContent=p.title;
-  document.querySelector('#work-year-range').hidden=!p.show_project_period;
-  for(const [id,key,defaultTitle] of [['work','work','PROJECTS'],['additional','additional','ADDITIONAL PROJECTS'],['music','music','MUSIC & CULTURE']]){
+  for(const [id,key,defaultTitle] of [['work','work','PROJECTS'],['additional','additional','INDEPENDENT'],['music','music','MUSIC & CULTURE']]){
     const heading=document.querySelector('#'+id+' .section-head h2');
     const title=p[key+'_heading']||defaultTitle,href=Portfolio.displayUrl(p[key+'_heading_url']);
     if(href){const link=el('a','',title);link.href=href;heading.replaceChildren(link);}
     else heading.textContent=title;
   }
 }
-Promise.all([projects(),Portfolio.profile()]).then(([data,p])=>{records=data;profileData=p;Portfolio.renderContact(p);route();window.addEventListener('hashchange',route);}).catch(()=>{document.querySelector('#work-list').append(el('p','muted','Unable to load projects. Please try again later.'));});
+Promise.all([projects(),Portfolio.profile()]).then(([data,p])=>{records=data;profileData=p;siteSettings=Portfolio.renderSite(p);route();window.addEventListener('hashchange',route);}).catch(()=>{document.querySelector('#work-list').append(el('p','muted','Unable to load projects. Please try again later.'));});

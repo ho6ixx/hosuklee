@@ -1,6 +1,6 @@
 const {el,profile}=Portfolio;
 profile().then(p=>{
- Portfolio.renderContact(p);
+ const settings=Portfolio.renderSite(p);document.title=settings.about_heading+' — '+settings.site_name;document.querySelector('.about-heading').textContent=settings.about_heading;
  const root=document.querySelector('#about-content'),identity=el('div','about-identity');
  identity.append(el('h2','',p.name),el('p','muted',p.korean_name));
  const role=el('div','about-role');role.append(el('p','',p.title),el('p','muted',p.location));
@@ -8,12 +8,12 @@ profile().then(p=>{
  root.replaceChildren(identity,role,intro);
  const current=p.current||(p.experience||[]).filter(j=>/\bPresent\b/i.test(j.period));
  if(current.length){
-  const block=el('section','about-current');block.append(el('h3','','Currently'));
+  const block=el('section','about-current');block.append(el('h3','',settings.current_heading));
   for(const j of current) for(const r of j.roles||[])if(!r.period||/\bPresent\b/i.test(r.period))block.append(el('p','',j.name+' — '+r.title));
   root.append(block);
  }
  if(p.show_experience&&(p.experience||[]).length){
-  const block=el('section','about-resume');block.append(el('h3','','Experience'));
+  const block=el('section','about-resume');block.append(el('h3','',settings.experience_heading));
   for(const job of p.experience){
    const row=el('div','career-row'),meta=el('div','career-meta'),roles=el('div');
    meta.append(el('strong','',job.name),el('span','muted',job.period));
@@ -28,7 +28,7 @@ profile().then(p=>{
   root.append(block);
  }
  if(p.show_education&&(p.education||[]).length){
-  const block=el('section','about-resume');block.append(el('h3','','Education'));
+  const block=el('section','about-resume');block.append(el('h3','',settings.education_heading));
   for(const school of p.education){
    const row=el('div','career-row'),meta=el('div','career-meta');
    meta.append(el('strong','',school.name),el('span','muted',school.period));row.append(meta,el('p','',school.detail));block.append(row);

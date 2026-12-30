@@ -3,7 +3,7 @@ const path=require('node:path');
 const esbuild=require('esbuild');
 const dist=path.join(__dirname,'..','dist');
 fs.rmSync(dist,{recursive:true,force:true});fs.mkdirSync(dist,{recursive:true});
-for(const name of ['index.html','style.css','main.js','shared.js','projects.json','profile.json','keywords.json','admin','about']){
+for(const name of ['index.html','style.css','main.js','shared.js','site-settings.js','projects.json','profile.json','keywords.json','admin','about']){
  fs.cpSync(path.join(__dirname,'..',name),path.join(dist,name),{recursive:true});
 }
 // Static fallback is public: exclude hidden CV detail from the served JSON.
