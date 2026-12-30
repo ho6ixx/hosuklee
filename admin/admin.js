@@ -263,7 +263,8 @@ function renderProfileEditor(p){
   [sitePanel,'기본 설정',['site_name','footer_text','show_clock','show_color_control','nav_weight','nav_work','nav_additional','nav_music','nav_about'],false],
   [sitePanel,'검색 / 브라우저 설정',['seo_title','seo_description','favicon_url'],true],
   [sitePanel,'고급 페이지 문구',['back_label'],true],
-  [aboutPanel,'섹션 제목',['about_heading','current_heading','experience_heading','education_heading','about_contact_heading'],true]
+  [aboutPanel,'섹션 제목',['about_heading','current_heading','experience_heading','education_heading','about_contact_heading'],true],
+  [aboutPanel,'디자인 설정',['about_email_font'],false]
  ];
  function addGroup(parent,title,box,advanced){if(advanced){const details=el('details','admin-advanced');details.append(el('summary','',title),box);parent.append(details);}else{box.prepend(el('legend','',title));parent.append(box);}}
  function toggle(parent,key,label,checked,collection){const wrap=el('label','inline'),input=el('input');input.type='checkbox';input.checked=checked;input.setAttribute('role','switch');collection[key]=input;wrap.append(input,el('span','',label));parent.append(wrap);}

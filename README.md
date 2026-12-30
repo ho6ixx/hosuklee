@@ -74,3 +74,5 @@ The CMS is a small single-editor content store, with up to 999 populated data ro
 - Spotify: paste an authorized open.spotify.com track/album/playlist URL (including intl-XX and embed URL forms). Auto mode shows Spotify’s official player directly; inline, overlay, link and manual/auto covers remain available. Album/playlist height 352px; track height 152px. Containers narrower than 280px fall back to the external link. The authenticated thumbnail endpoint requests only official oEmbed metadata, not audio; if the provider does not return cover art, use a manual cover. Short redirect URLs should be replaced with full Spotify URLs. Only share content you have permission to publish.
 
 - About displays email inside a Contact section after Currently/Experience/Education. Its heading is editable under About / 경력 > 섹션 제목; the email uses the basic profile email. The header contact label/link are separate settings in 사이트 설정 > Contact. A full HTTPS link ending in /about/#contact targets the new section.
+
+- About / 경력 > 디자인 설정 > 이메일 폰트 크기 changes the Contact email only (12–32 px, default 16px).
