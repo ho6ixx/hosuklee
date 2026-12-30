@@ -258,7 +258,7 @@ function renderProfileEditor(p){
  const inputs={},sections={},visibility={},siteInputs={},normalized=SiteSettings.normalize(p);
  const fieldMap=new Map(SiteSettings.fields.map(f=>[f[0],f]));
  const groups=[
-  [homePanel,'프로젝트 목록',['project_alignment','archive_font','page_gutter','show_archive_client','show_hover_cover','section_order','show_work','show_additional','show_music'],false],
+  [homePanel,'프로젝트 목록',['project_alignment','archive_font','page_gutter','show_archive_client','section_order','show_work','show_additional','show_music'],false],
   [homePanel,'고급 디자인 설정',['section_column','project_gap','section_gap','project_line_height','media_gap'],true],
   [sitePanel,'기본 설정',['site_name','footer_text','show_clock','show_color_control','nav_work','nav_additional','nav_music','nav_about'],false],
   [sitePanel,'검색 / 브라우저 설정',['seo_title','seo_description','favicon_url'],true],
