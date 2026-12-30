@@ -340,3 +340,9 @@ html[data-identical-colors] .theme-control .theme-toggle{--bg:#ffffff;--ink:#222
 /* Project media frames follow the visitor's text color, not the caption. */
 .public-page .visual-grid .media-card :is(.media-asset,.embed,.cover-trigger),
 .public-page .media-dialog :is(.media-asset,.embed){border:1px solid var(--ink);border-radius:0}
+
+/* Keep the full Spotify iframe height inside its 1px frame. Narrow cards use the compact player. */
+.public-page .visual-grid .spotify-card .embed.spotify{height:calc(var(--spotify-height,352px) + 2px)}
+@container(max-width:480px){
+  .public-page .visual-grid .spotify-card .embed.spotify{height:154px}
+}
