@@ -4,7 +4,7 @@ const defaultKeywords=require('../keywords.json');
 const mediaTypes=['auto','embed','image','video','link'];
 const blobConfigured=()=>!!process.env.BLOB_READ_WRITE_TOKEN;
 const schema={PROJECTS:['slug','title','client','period','category','sort_order','published','contributions','credits','keywords','cover_url','media_credits','project_note'],MEDIA:['slug','label','url','type','cover_url','display_mode','width','ratio','cover_mode','auto_cover_url','layout_mode','grid_start','grid_span','grid_break','grid_ratio'],PROFILE:['key','value'],EXPERIENCE:['company','company_period','role','role_period','contributions'],EDUCATION:['school','period','detail']};
-const displayDefaults={work_heading:'PROJECTS',additional_heading:'INDEPENDENT',music_heading:'MUSIC & CULTURE',work_heading_url:'',additional_heading_url:'',music_heading_url:'',contact_label:'Contact ↗',contact_url:''};
+const displayDefaults={work_heading:'PROJECTS',additional_heading:'INDEPENDENT',music_heading:'MUSIC',work_heading_url:'',additional_heading_url:'',music_heading_url:'',contact_label:'Contact ↗',contact_url:''};
 const displayKeys=Object.keys(displayDefaults),linkKeys=['work_heading_url','additional_heading_url','music_heading_url','contact_url'];
 const scalar=['name','korean_name','title','location','email','intro'], lists=['expertise','tools','languages'], flags=['show_experience','show_education','show_project_period'];
 const str=(v='')=>String(v??'').trim(), lines=v=>str(v).split(/\r?\n/).map(str).filter(Boolean), join=a=>a.join('\n');
