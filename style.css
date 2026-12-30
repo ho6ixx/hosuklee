@@ -337,12 +337,11 @@ html[data-identical-colors] .theme-control .theme-toggle{--bg:#ffffff;--ink:#222
 .visual-grid:not(.grid-twelve) .media-card.map-card.media-width-auto{grid-column:1/-1}
 @media(max-width:750px){.embed.map{aspect-ratio:4/3;min-height:280px}}
 
-/* Project media frames follow the visitor's text color, not the caption. */
-.public-page .visual-grid .media-card :is(.media-asset,.embed,.cover-trigger),
-.public-page .media-dialog :is(.media-asset,.embed){border:1px solid var(--ink);border-radius:0}
+/* Project media frames follow the visitor's text color, excluding Spotify's native player. */
+.public-page .visual-grid .media-card :is(.media-asset,.embed:not(.spotify),.cover-trigger),
+.public-page .media-dialog :is(.media-asset,.embed:not(.spotify)){border:1px solid var(--ink);border-radius:0}
 
-/* Keep the full Spotify iframe height inside its 1px frame. Narrow cards use the compact player. */
-.public-page .visual-grid .spotify-card .embed.spotify{height:calc(var(--spotify-height,352px) + 2px)}
+/* Spotify keeps its native rounded player with no additional frame. */
 @container(max-width:480px){
-  .public-page .visual-grid .spotify-card .embed.spotify{height:154px}
+  .public-page .visual-grid .spotify-card .embed.spotify{height:152px}
 }
