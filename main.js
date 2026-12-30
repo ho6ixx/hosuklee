@@ -122,7 +122,7 @@ function route(){
 function renderProfile(){
   if(!profileData)return;
   const p=profileData;
-  for(const [id,key,defaultTitle] of [['work','work','PROJECTS'],['additional','additional','INDEPENDENT'],['music','music','MUSIC & CULTURE']]){
+  for(const [id,key,defaultTitle] of [['work','work','PROJECTS'],['additional','additional','INDEPENDENT'],['music','music','MUSIC']]){
     const heading=document.querySelector('#'+id+' .section-head h2');
     const title=p[key+'_heading']||defaultTitle,href=Portfolio.displayUrl(p[key+'_heading_url']);
     if(href){const link=el('a','',title);link.href=href;heading.replaceChildren(link);}
