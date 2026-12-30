@@ -8,9 +8,9 @@ function coverFor(p){
   for(const l of p.links||[]){const sources=Portfolio.coverSources(l);if(sources.length)return sources;if(Portfolio.mediaType(l)==='image'&&SiteSettings.mediaOptions(l).cover_mode!=='none'&&Portfolio.safeUrl(l.url))return [l.url];}
   return [];
 }
-function row(p){
+function row(p,index=0){
   const a=el('a','project-row');a.href='#project/'+encodeURIComponent(p.slug);
-  const name=el('h3','',p.title);a.append(name);
+  const name=el('h3','',p.title);a.append(name);a.dataset.align=siteSettings.project_alignment==='alternate'?(index%2?'right':'left'):siteSettings.project_alignment;
   if(siteSettings.show_client||profileData?.show_project_period){
     const meta=el('div','project-meta');if(siteSettings.show_client&&p.client)meta.append(el('span','',p.client));
     if(profileData?.show_project_period&&p.period)meta.append(el('span','',p.period));if(meta.childElementCount)a.append(meta);
@@ -19,16 +19,40 @@ function row(p){
   if(cover?.length){const image=el('img','project-hover-image');image.alt='';image.loading='lazy';image.referrerPolicy='no-referrer';a.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')Portfolio.loadCover(image,cover,()=>image.remove());},{once:true});a.append(image);}
   return a;
 }
+let homeTitleObserver,homeFitGeneration=0;
 function showHome(){
-  titleObserver?.disconnect();
+  titleObserver?.disconnect();homeTitleObserver?.disconnect();
   if(!document.querySelector('#work-list'))main.innerHTML=home;
   const hero=document.querySelector('.hero');hero.hidden=!siteSettings.show_hero;hero.querySelector('h1').textContent=siteSettings.hero_text;
   for(const type of siteSettings.section_order.split(',')){
     const section=document.getElementById(type);main.append(section);section.hidden=!siteSettings['show_'+type];
-    const list=document.getElementById(type+'-list');list.replaceChildren();records.filter(p=>p.category===type).forEach(p=>list.append(row(p)));
+    const list=document.getElementById(type+'-list');list.replaceChildren();records.filter(p=>p.category===type).forEach((p,i)=>list.append(row(p,i)));
   }
-  renderProfile();
+  renderProfile();fitHomeTitles();
 }
+function fitHomeTitles(){
+ const generation=++homeFitGeneration,titles=Array.from(main.querySelectorAll('.project-row h3'));
+ const widths=new WeakMap();
+ const fit=(title,force=false)=>{
+  if(!title.isConnected||generation!==homeFitGeneration)return;
+  const width=title.clientWidth,mobile=window.matchMedia('(max-width:750px)').matches;
+  if(!width||(!force&&widths.get(title)===width))return;
+  widths.set(title,width);title.style.fontSize='';title.style.whiteSpace='';
+  if(mobile)return;
+  const base=parseFloat(getComputedStyle(title).fontSize),minimum=Math.min(28,base);
+  title.style.whiteSpace='nowrap';
+  const range=document.createRange();range.selectNodeContents(title);
+  const fits=size=>{title.style.fontSize=size+'px';return range.getBoundingClientRect().width<=width-.5&&title.scrollWidth<=width+1;};
+  if(fits(base)){title.style.fontSize='';title.style.whiteSpace='';return;}
+  if(!fits(minimum)){title.style.fontSize=minimum+'px';title.style.whiteSpace='';return;}
+  let lo=minimum,hi=base;for(let i=0;i<13;i++){const mid=(lo+hi)/2;if(fits(mid))lo=mid;else hi=mid;}
+  title.style.fontSize=Math.floor(lo*10)/10+'px';title.style.whiteSpace='';
+ };
+ titles.forEach(t=>fit(t,true));
+ if(typeof ResizeObserver!=='undefined'){homeTitleObserver=new ResizeObserver(entries=>entries.forEach(e=>fit(e.target)));titles.forEach(t=>homeTitleObserver.observe(t));}
+ document.fonts?.ready.then(()=>titles.forEach(t=>fit(t,true)));
+}
+
 // Fit each title to its available width, with readable wrapping for long names.
 let titleObserver;
 function fitProjectTitle(title){
@@ -68,6 +92,7 @@ function fitProjectTitle(title){
   document.fonts?.ready.then(()=>{lastWidth=0;fit();});
 }
 function showProject(p){
+  homeTitleObserver?.disconnect();homeFitGeneration++;
   const section=el('article','detail');
   const back=el('a','back',siteSettings.back_label);back.href=p.category==='music'?'#music':p.category==='additional'?'#additional':'#work';
   const head=el('div','detail-head'),meta=[p.client,profileData?.show_project_period?p.period:''].filter(Boolean).join(' / ');

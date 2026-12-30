@@ -5,7 +5,7 @@
  ['nav_work','메뉴: Projects','PROJECTS'],['nav_additional','메뉴: Independent','INDEPENDENT'],['nav_music','메뉴: Music','MUSIC'],['nav_about','메뉴: About','ABOUT'],['about_heading','About 제목','About'],['current_heading','Currently 제목','Currently'],['experience_heading','Experience 제목','Experience'],['education_heading','Education 제목','Education'],['back_label','상세 이전 링크','← All projects'],
  ['hero_text','메인 헤드라인 (줄바꿈 가능)','Music.\nCulture.\nBrand experiences.','textarea'],['show_hero','메인 헤드라인 노출',false,'bool'],['show_client','메인 클라이언트 노출',false,'bool'],['show_hover_cover','마우스 호버 대표 이미지',true,'bool'],['show_clock','KST 시계 표시',true,'bool'],['show_work','Projects 노출',true,'bool'],['show_additional','Independent 노출',true,'bool'],['show_music','Music 노출',true,'bool'],
  ['section_order','메인 섹션 순서','work,additional,music','order'],
- ['page_gutter','좌우 여백 (%)',3,'number',2,8],['section_column','섹션 타이틀 너비 (%)',20,'number',15,35],['project_font','프로젝트 제목 최대 크기 (px)',54,'number',28,80],['project_gap','프로젝트 제목 사이 간격 (px)',8,'number',0,36],['section_gap','섹션 간격 (px)',110,'number',40,180],['project_line_height','프로젝트 제목 행간 (%)',112,'number',100,150],['media_gap','상세 미디어 간격 (px)',20,'number',8,60]
+ ['page_gutter','좌우 여백 (%)',2,'number',1.5,8],['section_column','섹션 타이틀 너비 (%)',20,'number',15,35],['project_font','프로젝트 제목 최대 크기 (px)',54,'number',28,80],['project_gap','프로젝트 제목 사이 간격 (px)',8,'number',0,36],['section_gap','섹션 간격 (px)',110,'number',40,180],['project_line_height','프로젝트 제목 행간 (%)',112,'number',100,150],['media_gap','상세 미디어 간격 (px)',20,'number',8,60],['project_alignment','프로젝트명 정렬','left','alignment']
  ];
  const defaults=Object.fromEntries(fields.map(([k,l,v])=>[k,v]));
  const orders=['work,additional,music','work,music,additional','additional,work,music','additional,music,work','music,work,additional','music,additional,work'];
@@ -15,6 +15,7 @@
    if(type==='bool')out[k]=x===undefined||x===null||x===''?v:x===true||String(x).toUpperCase()==='TRUE';
    else if(type==='number'){const n=x===''||x==null?NaN:Number(x);out[k]=Number.isFinite(n)?Math.min(max,Math.max(min,n)):v;}
    else if(type==='order')out[k]=orders.includes(x)?x:v;
+   else if(type==='alignment')out[k]=['left','center','right','alternate'].includes(x)?x:v;
    else out[k]=typeof x==='string'&&x.trim()?x.trim().slice(0,k.endsWith('_url')?2000:k==='hero_text'||k==='seo_description'?1000:180):v;
   }return out;
  }
