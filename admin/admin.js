@@ -35,7 +35,7 @@ let thumbnailQueue=Promise.resolve();
 function linkRow(link={label:'',url:'',type:'auto'}){
  const row=el('div','media-editor-row'),label=el('input'),url=el('input'),type=el('select'),actions=el('div','actions');
  label.placeholder='표시 이름';label.value=link.label;label.setAttribute('aria-label','미디어 이름');
- url.type='url';url.placeholder='https://…';url.value=link.url;url.required=true;url.setAttribute('aria-label','미디어 URL');
+ url.type='url';url.placeholder='https://… (Google Maps 퍼가기 HTML도 가능)';url.value=link.url;url.required=true;url.setAttribute('aria-label','미디어 URL');
  for(const [v,n] of [['auto','자동'],['embed','임베드'],['image','이미지'],['video','영상'],['link','외부 링크']]){const option=el('option','',n);option.value=v;type.append(option);}
  type.value=link.type||'auto';type.setAttribute('aria-label','미디어 종류');
  for(const [name,fn] of [['↑',()=>{if(row.previousElementSibling)row.parentNode.insertBefore(row,row.previousElementSibling)}],['↓',()=>{if(row.nextElementSibling)row.parentNode.insertBefore(row.nextElementSibling,row)}],['삭제',()=>row.remove()]]){const b=el('button','btn secondary',name);b.type='button';b.addEventListener('click',()=>{projectDirty=true;fn();});actions.append(b);}
@@ -51,7 +51,7 @@ function linkRow(link={label:'',url:'',type:'auto'}){
    const target=url.value.trim(),u=safeUrl(target);if(!u||coverMode.value!=='auto'||!authorized)return;
    const provider=Portfolio.provider(target),kind=Portfolio.mediaType(item());
    if(Portfolio.coverSources({...item(),auto_cover_url:''}).length||row.autoCover&&!force){updatePreview();if(force)setStatus('자동 썸네일을 적용했습니다. 저장해 주세요.');return;}
-   if(['Instagram','TikTok'].includes(provider?.name)||kind==='image'){if(force)setStatus('이 미디어는 자동 썸네일이 제공되지 않습니다.');return;}
+   if(['Instagram','TikTok','Google Maps'].includes(provider?.name)||kind==='image'){if(force)setStatus('이 미디어는 자동 썸네일이 제공되지 않습니다.');return;}
    if(kind==='video'){
     if(!force)return;
     if(!blobAvailable||!u.hostname.endsWith('.public.blob.vercel-storage.com')){setStatus('직접 업로드한 영상만 자동 프레임 추출을 지원합니다.');return;}
@@ -67,6 +67,14 @@ function linkRow(link={label:'',url:'',type:'auto'}){
  }
  cover.addEventListener('input',()=>{coverMode.value='manual';updatePreview();});
  coverMode.addEventListener('change',()=>{updatePreview();if(coverMode.value==='auto')autoLookup();});
+ // Google Maps Share > Embed a map > Copy HTML: extract only its validated src.
+ url.addEventListener('paste',event=>{
+   const pasted=event.clipboardData?.getData('text/plain')?.trim()||'';
+   if(!/^<iframe\b/i.test(pasted))return;
+   const src=pasted.match(/\bsrc\s*=\s*["']([^"']+)["']/i)?.[1]?.replace(/&amp;/g,'&');
+   if(Portfolio.provider(src)?.name!=='Google Maps')return;
+   event.preventDefault();url.value=src;url.dispatchEvent(new Event('change',{bubbles:true}));projectDirty=true;
+ });
  url.addEventListener('change',()=>{if(lastUrl!==url.value){lastUrl=url.value;row.autoCover='';if(row.layout)row.layout.grid_ratio=0;}updatePreview();autoLookup();});
  type.addEventListener('change',()=>{updatePreview();autoLookup();});
  autoButton.type=removeButton.type='button';autoButton.addEventListener('click',()=>{projectDirty=true;coverMode.value='auto';row.autoCover='';updatePreview();autoLookup(true);});removeButton.addEventListener('click',()=>{projectDirty=true;coverMode.value='none';cover.value='';row.autoCover='';updatePreview();setStatus('대표 이미지 제거 설정 완료. 저장해 주세요.');});
@@ -89,7 +97,7 @@ function linkRow(link={label:'',url:'',type:'auto'}){
  uploadRow.append(file,uploadButton);details.append(summary,coverMode,cover,note,previewRoot,uploadRow,autoButton,removeButton);details.open=!!cover.value;
  const opts=SiteSettings.mediaOptions(link),optionRow=el('div','media-options');
  function selectOption(title,values,current){const wrap=el('label','profile-field',title),select=el('select');for(const [value,name] of values){const o=el('option','',name);o.value=value;select.append(o);}select.value=current;wrap.append(select);optionRow.append(wrap);return select;}
- row.modeField=selectOption('노출 방식',[['auto','자동 (Spotify 바로 노출)'],['embed','바로 노출'],['inline','커버 + 인라인 임베드'],['overlay','커버 + 오버레이 임베드'],['link','커버 + 외부 링크']],opts.display_mode);
+ row.modeField=selectOption('노출 방식',[['auto','자동 (Spotify / Google Maps 바로 노출)'],['embed','바로 노출'],['inline','커버 + 인라인 임베드'],['overlay','커버 + 오버레이 임베드'],['link','커버 + 외부 링크']],opts.display_mode);
  row.widthField=selectOption('가로폭',[['auto','자동'],['full','100%'],['half','50%'],['third','33.3%']],opts.width);
  row.ratioField=selectOption('커버 비율',[['original','원본'],['16:9','16:9'],['4:5','4:5'],['1:1','1:1'],['9:16','9:16']],opts.ratio);
  row.widthField.addEventListener('change',()=>{if(row.layout.layout_mode!=='legacy'){const span={full:12,half:6,third:4}[row.widthField.value];row.layout={...row.layout,...(span?{layout_mode:'custom',grid_span:span,grid_start:1,grid_break:true}:{layout_mode:'auto',grid_span:12,grid_start:1,grid_break:false})};}});
