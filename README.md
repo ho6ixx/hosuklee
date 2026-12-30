@@ -78,3 +78,5 @@ The CMS is a small single-editor content store, with up to 999 populated data ro
 - About / 경력 > 디자인 설정 > 이메일 폰트 크기 changes the Contact email only (12–32 px, default 16px).
 
 - Project media layout editor: open **레이아웃 편집**, drag media to reorder or change starting column, resize in 12-column increments, or use the keyboard-accessible controls. Apply stages edits; Save persists them. Auto groups consecutive images according to their aspect ratios; non-image media defaults to full width when initialized. Mobile stacks all items in order. Existing media remain on the legacy layout until the editor is applied. MEDIA K:O store optional layout_mode, grid_start, grid_span, grid_break and grid_ratio; the next project save creates the headers. Do not use an older deployed admin to modify the sheet after saving grid layouts. Preview uses covers or placeholders for embeds, not live players.
+
+- Optional public Project Note (PROJECTS column M, project_note) supports up to 3000 characters with line breaks. Empty notes are hidden. The header is added on the next project save; older rows remain readable. The field is separate from private contributions and Artist Lineup.

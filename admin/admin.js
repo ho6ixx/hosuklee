@@ -185,7 +185,7 @@ function open(p=null){
  projectDirty=false;settingsDirty=false;setView('projects');
  active=p?.slug||null;activeVersion=p?.version||null;profileEditor.hidden=true;$('media-library').hidden=true;editor.hidden=false;$('preview-area').hidden=true;$('editor-title').textContent=p?'프로젝트 편집':'새 프로젝트';
  const d=p||{title:'',slug:'',client:'',period:'',category:'work',sort_order:rows.length*10,contributions:[],keywords:[],links:[],credits:'',published:false};
- for(const k of ['title','slug','client','period','category','sort_order','credits','cover_url','media_credits'])editor.elements[k].value=d[k]??'';
+ for(const k of ['title','slug','client','period','category','sort_order','credits','cover_url','media_credits','project_note'])editor.elements[k].value=d[k]??'';
  editor.elements.credits.value=Portfolio.lineupText(d.credits);
  editor.querySelectorAll('details.admin-advanced').forEach(d=>d.open=false);editor.elements.slug.dataset.manual=active?'true':'false';editor.elements.slug.readOnly=false;editor.elements.contributions.value=(d.contributions||[]).join('\n');editor.elements.keywords.value=(d.keywords||[]).join('\n');editor.elements.published.checked=!!d.published;
  $('link-list').replaceChildren();(d.links||[]).forEach(linkRow);$('delete').hidden=!p;list();setStatus('');
@@ -194,7 +194,7 @@ function readForm(){
  const f=editor.elements, links=Array.from($('link-list').children).map(row=>({label:row.children[0].value.trim(),url:row.children[1].value.trim(),type:row.children[2].value,cover_url:row.coverField.value.trim(),display_mode:row.modeField.value,width:row.widthField.value,ratio:row.ratioField.value,cover_mode:row.coverMode.value,auto_cover_url:row.autoCover,...row.layout}));
  if(f.cover_url.value.trim()&&!safeUrl(f.cover_url.value.trim()))throw Error('프로젝트 대표 이미지 URL을 확인해 주세요.');
  if(links.some(l=>!safeUrl(l.url)||l.cover_url&&!safeUrl(l.cover_url)))throw Error('링크와 대표 이미지에는 유효한 HTTPS URL을 입력해 주세요.');
- return {slug:f.slug.value.trim(),title:f.title.value.trim(),client:f.client.value.trim(),period:f.period.value.trim(),category:f.category.value,sort_order:Number(f.sort_order.value),contributions:f.contributions.value.split('\n').map(s=>s.trim()).filter(Boolean),keywords:f.keywords.value.split('\n').map(s=>s.trim()).filter(Boolean),links,credits:f.credits.value.trim(),media_credits:f.media_credits.value.trim(),cover_url:f.cover_url.value.trim(),published:f.published.checked};
+ return {slug:f.slug.value.trim(),title:f.title.value.trim(),client:f.client.value.trim(),period:f.period.value.trim(),category:f.category.value,sort_order:Number(f.sort_order.value),contributions:f.contributions.value.split('\n').map(s=>s.trim()).filter(Boolean),keywords:f.keywords.value.split('\n').map(s=>s.trim()).filter(Boolean),links,credits:f.credits.value.trim(),media_credits:f.media_credits.value.trim(),project_note:f.project_note.value.trim(),cover_url:f.cover_url.value.trim(),published:f.published.checked};
 }
 async function refresh(){
  if(!authorized)throw Error('로그인이 필요합니다.');
@@ -244,7 +244,7 @@ $('edit-media-layout').addEventListener('click',()=>{
  }catch(err){handle(err);}
 });
 $('preview').addEventListener('click',()=>{
- try{const d=readForm(),root=$('preview-area'),details=el('div','keyword-line'),media=el('div','media-grid');d.keywords.forEach(s=>details.append(el('span','keyword',s)));Portfolio.mediaGallery(media,d.links);root.replaceChildren(el('h2','',d.title),details);const lineup=Portfolio.projectLineup(d.credits);if(lineup)root.append(lineup);root.append(media);const credit=Portfolio.projectCredits(d.media_credits);if(credit)root.append(credit);root.hidden=false;root.scrollIntoView({behavior:'smooth',block:'start'});}catch(err){handle(err);}
+ try{const d=readForm(),root=$('preview-area'),details=el('div','keyword-line'),media=el('div','media-grid');d.keywords.forEach(s=>details.append(el('span','keyword',s)));Portfolio.mediaGallery(media,d.links);root.replaceChildren(el('h2','',d.title),details);const lineup=Portfolio.projectLineup(d.credits);if(lineup)root.append(lineup);const note=Portfolio.projectNote(d.project_note);if(note)root.append(note);if(media.childElementCount)root.append(media);const credit=Portfolio.projectCredits(d.media_credits);if(credit)root.append(credit);root.hidden=false;root.scrollIntoView({behavior:'smooth',block:'start'});}catch(err){handle(err);}
 });
 // Fail closed: without a configured auth backend this page cannot display editing controls.
 (async()=>{const c=await config();blobAvailable=!!c?.blobConfigured;$('upload-file').disabled=$('upload-start').disabled=!c?.blobConfigured;$('upload-note').textContent=c?.blobConfigured?'파일은 공개 URL로 저장되며, 프로젝트 저장 시 반영됩니다.':'직접 업로드는 Vercel Blob 저장소 연결 후 사용할 수 있습니다. URL 추가는 지금도 가능합니다.';if(c?.adminConfigured){$('login-submit').disabled=false;try{await api('admin');authorized=true;await refresh();login.hidden=true;$('logout').hidden=false;}catch{authorized=false;}}else{$('notice').hidden=false;$('notice').textContent='관리자 인증은 아직 활성화되지 않았습니다. Google Sheets API 및 Vercel 관리자 설정 후 비밀번호로 로그인할 수 있습니다.';}})().catch(handle);

@@ -326,3 +326,6 @@ html[data-identical-colors] .theme-control .theme-toggle{--bg:#ffffff;--ink:#222
 .project-lineup{display:flex;align-items:baseline;gap:14px;margin:0 0 20px;font-size:clamp(13px,1.3vw,17px);line-height:1.45}
 .lineup-label{font-size:.76em;font-weight:700;letter-spacing:.045em;flex-shrink:0}
 .lineup-names{font-weight:400;min-width:0;overflow-wrap:anywhere}
+
+/* Optional public project note, preserving author-entered line and paragraph breaks. */
+.project-note{white-space:pre-wrap;overflow-wrap:anywhere;font-size:clamp(14px,1.3vw,17px);line-height:1.5;max-width:100%;margin:20px 0 0;color:var(--ink)}
