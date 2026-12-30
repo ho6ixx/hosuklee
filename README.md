@@ -68,3 +68,5 @@ The CMS is a small single-editor content store, with up to 999 populated data ro
 - Admin > 사이트 설정 > 기본 설정 > 헤더 메뉴 글자 굵기 controls the public navigation (Regular 400 / Medium 500 / Semibold 600 / Bold 700). Defaults to Medium, saves as PROFILE.nav_weight, and leaves the wordmark, Contact and project titles unchanged.
 
 - COLOR uses the selected page foreground/background, except identical-color combinations use a readable recovery button. SHUFFLE picks a different curated pairing from the spectrum, sometimes inverted, while manual sliders remain unrestricted. Clicking the independent wordmark period shuffles as well; clicking the name still navigates home. Both respect the CMS color-control visibility setting.
+
+- Optional project-level image/video credits: fill Credits — 이미지 / 영상 출처 in the project editor, independent of the existing live-performance credit. Displayed as small multiline text after the media grid, omitted if blank. The new PROJECTS column L (media_credits) is optional on legacy sheets and initialized on the next project save; per-image attribution may be included in the media display name. Enter only verified credit/attribution information.

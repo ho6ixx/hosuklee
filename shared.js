@@ -129,6 +129,10 @@ const Portfolio = (() => {
     const link=el('a','media-link');link.href=u.href;link.target='_blank';link.rel='noopener noreferrer';
     link.append(el('span','',item.label||info.name),el('span','muted',(type==='image'?'Image':type==='video'?'Video':info.name)+' ↗'));card.append(link);return card;
   }
+  function projectCredits(value){
+    if(typeof value!=='string'||!value.trim())return null;
+    const block=el('section','project-credits');block.append(el('h2','','CREDITS'),el('p','',value.trim()));return block;
+  }
   function renderSite(p){
     const s=SiteSettings.normalize(p),doc=document.documentElement;
     for(const [k,v] of Object.entries({gutter:s.page_gutter+'vw','section-column':s.section_column+'%','project-font':s.archive_font+'px','project-gap':s.project_gap+'px','section-gap':s.section_gap+'px','project-leading':s.project_line_height/100,'media-gap':s.media_gap+'px','nav-weight':s.nav_weight}))doc.style.setProperty('--'+k,v);
@@ -157,7 +161,7 @@ const Portfolio = (() => {
   }
   const projects=async()=> (await publicData()).projects;
   const profile=async()=> (await publicData()).profile;
-  return {el,safeUrl,displayUrl,renderContact,renderSite,provider,mediaCard,mediaType,isVisual,coverSources,loadCover,config,api,projects,profile};
+  return {el,safeUrl,displayUrl,renderContact,renderSite,projectCredits,provider,mediaCard,mediaType,isVisual,coverSources,loadCover,config,api,projects,profile};
 })();
 
 

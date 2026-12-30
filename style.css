@@ -262,3 +262,8 @@ html[data-identical-colors] .theme-control .theme-toggle{--bg:#ffffff;--ink:#222
 .public-page .masthead .wordmark-dot:disabled{cursor:default}
 .theme-panel .theme-shuffle{background:var(--ink);color:var(--bg)}
 .theme-panel .theme-shuffle:hover{background:var(--bg);color:var(--ink)}
+
+/* Optional project-level visual credits, after all media. */
+.project-credits{border-top:1px solid var(--ink);padding-top:16px;margin-top:36px;font-size:13px;line-height:1.5}
+.detail .project-credits h2,.admin .project-credits h2{font-size:12px;letter-spacing:.035em;font-weight:700;margin:0 0 8px}
+.project-credits p{white-space:pre-line;overflow-wrap:anywhere;margin:0}

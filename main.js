@@ -105,6 +105,7 @@ function showProject(p){
     
     section.append(media);
   }
+  const credit=Portfolio.projectCredits(p.media_credits);if(credit)section.append(credit);
   main.replaceChildren(section);fitProjectTitle(head.querySelector('h1'));document.title=p.title+' — '+siteSettings.site_name;window.scrollTo(0,0);
 }
 function route(){
