@@ -149,6 +149,13 @@ const Portfolio = (() => {
     }
     update();return grid;
   }
+  function lineupText(value){
+    return typeof value==='string'?value.trim().replace(/^(?:Live (?:Show )?Production|Show Production)\s+for\s+/i,'').trim():'';
+  }
+  function projectLineup(value){
+    const text=lineupText(value);if(!text)return null;
+    const block=el('div','project-lineup');block.append(el('span','lineup-label','LINEUP'),el('span','lineup-names',text));return block;
+  }
   function projectCredits(value){
     if(typeof value!=='string'||!value.trim())return null;
     const block=el('section','project-credits');block.append(el('h2','','CREDITS'),el('p','',value.trim()));return block;
@@ -181,7 +188,7 @@ const Portfolio = (() => {
   }
   const projects=async()=> (await publicData()).projects;
   const profile=async()=> (await publicData()).profile;
-  return {el,safeUrl,displayUrl,renderContact,renderSite,projectCredits,provider,mediaCard,mediaGallery,mediaType,isVisual,coverSources,loadCover,config,api,projects,profile};
+  return {el,safeUrl,displayUrl,renderContact,renderSite,projectCredits,projectLineup,lineupText,provider,mediaCard,mediaGallery,mediaType,isVisual,coverSources,loadCover,config,api,projects,profile};
 })();
 
 

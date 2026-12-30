@@ -94,7 +94,7 @@ function showProject(p){
   (p.keywords||[]).forEach(s=>keywords.append(el('span','keyword',s)));
   section.append(back,head);
   if(keywords.childElementCount)section.append(keywords);
-  if(p.credits)section.append(el('p','detail-credits',p.credits));
+  const lineup=Portfolio.projectLineup(p.credits);if(lineup)section.append(lineup);
   if(p.links?.length){
     const media=el('section','media-section visual-section'),grid=el('div','media-grid visual-grid');
     Portfolio.mediaGallery(grid,p.links);
