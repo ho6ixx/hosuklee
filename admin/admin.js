@@ -260,7 +260,7 @@ function renderProfileEditor(p){
  const groups=[
   [homePanel,'프로젝트 목록',['project_alignment','archive_font','page_gutter','show_archive_client','section_order','show_work','show_additional','show_music'],false],
   [homePanel,'고급 디자인 설정',['section_column','project_gap','section_gap','project_line_height','media_gap'],true],
-  [sitePanel,'기본 설정',['site_name','footer_text','show_clock','show_color_control','nav_work','nav_additional','nav_music','nav_about'],false],
+  [sitePanel,'기본 설정',['site_name','footer_text','show_clock','show_color_control','nav_weight','nav_work','nav_additional','nav_music','nav_about'],false],
   [sitePanel,'검색 / 브라우저 설정',['seo_title','seo_description','favicon_url'],true],
   [sitePanel,'고급 페이지 문구',['back_label'],true],
   [aboutPanel,'섹션 제목',['about_heading','current_heading','experience_heading','education_heading'],true]
@@ -272,9 +272,9 @@ function renderProfileEditor(p){
   for(const key of keys){
    const [k,label,def,type,min,max]=fieldMap.get(key);
    if(type==='bool')toggle(box,k,label,normalized[k],siteInputs);
-   else if(type==='order'||type==='alignment'){
+   else if(type==='order'||type==='alignment'||type==='weight'){
     const wrap=el('label','profile-field',label),select=el('select'),names={work:'Projects',additional:'Independent',music:'Music'};
-    const choices=type==='order'?SiteSettings.orders.map(v=>[v,v.split(',').map(key=>names[key]).join(' → ')]):[['left','좌측 정렬'],['center','가운데 정렬'],['right','우측 정렬'],['alternate','좌우 교차 정렬']];
+    const choices=type==='order'?SiteSettings.orders.map(v=>[v,v.split(',').map(key=>names[key]).join(' → ')]):type==='weight'?[[400,'Regular — 400'],[500,'Medium — 500'],[600,'Semibold — 600'],[700,'Bold — 700']]:[['left','좌측 정렬'],['center','가운데 정렬'],['right','우측 정렬'],['alternate','좌우 교차 정렬']];
     for(const [v,n] of choices){const option=el('option','',n);option.value=v;select.append(option);}select.value=normalized[k];siteInputs[k]=select;wrap.append(select);box.append(wrap);
    }else{const f=field(label,normalized[k],type==='textarea');if(type==='number'){f.input.type='number';f.input.min=min;f.input.max=max;f.input.step=k==='page_gutter'?'.5':'1';}siteInputs[k]=f.input;box.append(f.wrap);}
   }

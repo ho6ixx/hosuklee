@@ -248,3 +248,6 @@ html{scroll-padding-top:var(--header-height)}
 .theme-slider input[type=range]::-moz-range-track{height:18px;background:var(--spectrum);border:1px solid var(--ink)}
 .theme-slider input[type=range]::-moz-range-thumb{width:12px;height:22px;background:var(--swatch);border:2px solid #fff;outline:1px solid #222;border-radius:0}
 @media(max-width:750px){.public-page .footer{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}}
+
+/* CMS-controlled public header navigation weight. */
+.public-page .masthead nav a{font-weight:var(--nav-weight,500)}

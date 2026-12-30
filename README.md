@@ -64,3 +64,5 @@ The CMS is a small single-editor content store, with up to 999 populated data ro
 - The site's final wordmark period is rendered in an inverted block. The fixed footer centers COLOR on desktop and mobile. Background and text each have one continuous multicolor slider (white, pastels, vivid colors, dark shades and black); SWAP and RESET are available. Changes are saved to the visitor's own browser only and require a 4.5:1 contrast ratio; third-party embeds and media retain their original colors. The COLOR control can be hidden in Admin > 사이트 설정.
 
 - Homepage hover thumbnails have been removed entirely, including the old admin display switch. Existing project cover and media URLs remain intact; detail-page media covers still work.
+
+- Admin > 사이트 설정 > 기본 설정 > 헤더 메뉴 글자 굵기 controls the public navigation (Regular 400 / Medium 500 / Semibold 600 / Bold 700). Defaults to Medium, saves as PROFILE.nav_weight, and leaves the wordmark, Contact and project titles unchanged.
