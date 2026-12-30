@@ -19,7 +19,7 @@
   }return out;
  }
  const mediaModes=['auto','embed','inline','overlay','link'],mediaWidths=['auto','full','half','third'],mediaRatios=['original','16:9','4:5','1:1','9:16'];
- function mediaOptions(item={}){return {display_mode:mediaModes.includes(item.display_mode)?item.display_mode:'auto',width:mediaWidths.includes(item.width)?item.width:'auto',ratio:mediaRatios.includes(item.ratio)?item.ratio:'original'};}
+ function mediaOptions(item={}){return {display_mode:mediaModes.includes(item.display_mode)?item.display_mode:'auto',width:mediaWidths.includes(item.width)?item.width:'auto',ratio:mediaRatios.includes(item.ratio)?item.ratio:'original',cover_mode:['auto','manual','none'].includes(item.cover_mode)?item.cover_mode:item.cover_url?'manual':'auto'};}
  const settings={fields,defaults,orders,normalize,mediaModes,mediaWidths,mediaRatios,mediaOptions};
  if(typeof module==='object'&&module.exports)module.exports=settings;else root.SiteSettings=settings;
 })(typeof globalThis!=='undefined'?globalThis:this);

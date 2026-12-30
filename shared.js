@@ -44,6 +44,25 @@ const Portfolio = (() => {
     if(/\.(mp4|webm|mov|m4v)$/i.test(u.pathname))return 'video';
     return provider(item.url)?.src?'embed':'link';
   }
+  // Only use official YouTube thumbnail CDN URLs for a validated video ID.
+  // A user-selected image always wins; "none" deliberately suppresses auto images.
+  function coverSources(item){
+    const mode=SiteSettings.mediaOptions(item).cover_mode;
+    if(mode==='none')return [];
+    const manual=safeUrl(item.cover_url);
+    if(mode==='manual')return manual?[manual.href]:[];
+    const cached=safeUrl(item.auto_cover_url);
+    const info=provider(item.url),match=info?.src?.match(/^https:\/\/www\.youtube-nocookie\.com\/embed\/([A-Za-z0-9_-]{11})$/);
+    if(match)return ['https://i.ytimg.com/vi/'+match[1]+'/maxresdefault.jpg','https://i.ytimg.com/vi/'+match[1]+'/hqdefault.jpg'];
+    return cached?[cached.href]:[];
+  }
+  function loadCover(img,sources,onFailure=()=>{}){
+    let index=0;
+    function next(){if(index>=sources.length){img.removeAttribute('src');onFailure();return;}img.src=sources[index++];}
+    img.addEventListener('error',next);
+    img.addEventListener('load',()=>{if(index<sources.length&&img.naturalWidth<=120)next();});
+    next();
+  }
   const isVisual=item=>['image','video','embed'].includes(mediaType(item))||(mediaType(item)==='link'&&!!safeUrl(item.cover_url));
   // Instagram embeds are cross-origin. Use a responsive fallback and accept
   // height measurements only from the actual Instagram frame that sent them.
@@ -63,7 +82,7 @@ const Portfolio = (() => {
     if(type==='link')return 'link';
     if(type==='image')return mode==='link'?'link':'embed';
     if(mode!=='auto')return mode;
-    return type==='embed'?'overlay':type==='video'&&safeUrl(item.cover_url)?'inline':'embed';
+    return type==='embed'?'overlay':type==='video'&&coverSources(item).length?'inline':'embed';
   }
   function mediaBody(item,info,type){
     if(type==='embed'&&info.src){
@@ -90,15 +109,15 @@ const Portfolio = (() => {
     if(!u||!info||type==='invalid')return null;
     const opts=SiteSettings.mediaOptions(item),mode=mediaMode(item,type);
     const card=el('article','media-card '+(type==='embed'?info.shape+'-card':type+'-card')+' media-width-'+opts.width);
-    const cover=safeUrl(item.cover_url),ratio=opts.ratio==='original'?(cover?'original':info.shape==='portrait'||info.shape==='social'&&info.format==='reel'?'9:16':'16:9'):opts.ratio;
+    const cover=coverSources(item),ratio=opts.ratio==='original'?(cover.length?'original':info.shape==='portrait'||info.shape==='social'&&info.format==='reel'?'9:16':'16:9'):opts.ratio;
     if(mode==='embed'&&type!=='link')card.append(mediaBody(item,info,type));
-    else if(mode!=='link'||cover){
+    else if(mode!=='link'||cover.length){
       const trigger=el(mode==='link'?'a':'button','media-cover cover-trigger');
       if(mode==='link'){trigger.href=u.href;trigger.target='_blank';trigger.rel='noopener noreferrer';}else trigger.type='button';
       trigger.setAttribute('aria-label',(item.label||info.name)+(mode==='link'?' (open link)':' (open media)'));
       if(ratio!=='original')trigger.style.aspectRatio=ratio.replace(':',' / ');
       const placeholder=el('span','cover-placeholder',item.label||info.name);
-      if(cover){const image=el('img','link-cover-image');image.alt='';image.src=cover.href;image.loading='lazy';image.decoding='async';image.referrerPolicy='no-referrer';image.addEventListener('error',()=>{image.remove();trigger.prepend(placeholder);trigger.classList.add('cover-no-image');});trigger.append(image);}
+      if(cover.length){const image=el('img','link-cover-image');image.alt='';image.loading='lazy';image.decoding='async';image.referrerPolicy='no-referrer';trigger.append(image);loadCover(image,cover,()=>{image.remove();trigger.prepend(placeholder);trigger.classList.add('cover-no-image');});}
       else{trigger.classList.add('cover-no-image');trigger.append(placeholder);}
       trigger.append(el('span','cover-action',mode==='link'?'↗':'▶'));card.append(trigger);
       if(mode==='overlay')trigger.addEventListener('click',()=>openMedia(item,info,type,trigger));
@@ -137,7 +156,7 @@ const Portfolio = (() => {
   }
   const projects=async()=> (await publicData()).projects;
   const profile=async()=> (await publicData()).profile;
-  return {el,safeUrl,displayUrl,renderContact,renderSite,provider,mediaCard,mediaType,isVisual,config,api,projects,profile};
+  return {el,safeUrl,displayUrl,renderContact,renderSite,provider,mediaCard,mediaType,isVisual,coverSources,loadCover,config,api,projects,profile};
 })();
 
 

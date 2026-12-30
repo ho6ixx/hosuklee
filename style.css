@@ -151,3 +151,14 @@ html{scroll-padding-top:var(--header-height)}
 .sample-section>strong{font-size:11px;overflow-wrap:anywhere}
 .sample-list{font-size:var(--sample-font);letter-spacing:-.04em;line-height:1.14;overflow-wrap:anywhere}
 .sample-hero{white-space:pre-line;margin-bottom:25px}
+
+/* Full-bleed rules, while the title column and content maintain the configured gutter. */
+.public-page .masthead::after{left:0;right:0}
+.public-page .archive{display:block;border:0;padding-top:0;margin-inline:calc(-1 * var(--gutter));}
+.public-page .section-head{position:static;padding:0 var(--gutter) 18px;border-bottom:1px solid var(--ink)}
+.public-page .project-list{gap:0}
+.public-page .project-row{display:grid;grid-template-columns:var(--section-column) minmax(0,1fr);align-items:center;column-gap:20px;width:100%;max-width:none;padding:calc(14px + var(--project-gap)/2) var(--gutter);border-bottom:1px solid var(--ink)}
+.public-page .project-row h3{grid-column:2;grid-row:1}
+.public-page .project-row .project-meta{grid-column:1;grid-row:1;margin:0;flex-direction:column}
+.public-page .project-row:hover,.public-page .project-row:focus-visible{padding:calc(14px + var(--project-gap)/2) var(--gutter)}
+@media(max-width:750px){.public-page .project-row{grid-template-columns:minmax(0,1fr);row-gap:6px}.public-page .project-row h3{grid-column:1;grid-row:2}.public-page .project-row .project-meta{grid-column:1;grid-row:1;flex-direction:row}}
