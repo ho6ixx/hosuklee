@@ -273,3 +273,6 @@ html[data-identical-colors] .theme-control .theme-toggle{--bg:#ffffff;--ink:#222
 .embed.spotify iframe{height:100%;width:100%;border:0}
 .spotify-card{container-type:inline-size}
 @container(max-width:279px){.spotify-card .embed.spotify{display:none}}
+
+/* Contact follows the same section rhythm as Currently and Education. */
+.about-contact .about-email{margin-top:0;max-width:100%;overflow-wrap:anywhere}

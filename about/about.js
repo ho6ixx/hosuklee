@@ -36,7 +36,9 @@ profile().then(p=>{
   root.append(block);
  }
  if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email)){
+  const block=el('section','about-resume about-contact');block.id='contact';block.append(el('h3','',settings.about_contact_heading));
   const contact=el('a','about-email',p.email);contact.href='mailto:'+p.email;
-  root.append(contact);
+  block.append(contact);root.append(block);
+  if(location.hash==='#contact')requestAnimationFrame(()=>block.scrollIntoView({block:'start'}));
  }
 }).catch(()=>document.querySelector('#about-content').append(el('p','muted','Unable to load profile.')));
