@@ -6,17 +6,18 @@ profile().then(p=>{
  const role=el('div','about-role');role.append(el('p','',p.title),el('p','muted',p.location));
  const intro=el('p','about-intro',p.intro);
  root.replaceChildren(identity,role,intro);
- const current=p.current||(p.experience||[]).filter(j=>/\bPresent\b/i.test(j.period));
+ const {current:derivedCurrent,previous}=SiteSettings.splitExperience(p.experience||[]);
+ const current=p.current||derivedCurrent;
  if(current.length){
   const block=el('section','about-current');block.append(el('h3','',settings.current_heading));
-  for(const j of current) for(const r of j.roles||[])if(!r.period||/\bPresent\b/i.test(r.period))block.append(el('p','',j.name+' — '+r.title));
+  for(const j of current) for(const r of j.roles||[])block.append(el('p','',j.name+' — '+r.title));
   root.append(block);
  }
- if(p.show_experience&&(p.experience||[]).length){
+ if(p.show_experience&&previous.length){
   const block=el('section','about-resume');block.append(el('h3','',settings.experience_heading));
-  for(const job of p.experience){
+  for(const job of previous){
    const row=el('div','career-row'),meta=el('div','career-meta'),roles=el('div');
-   meta.append(el('strong','',job.name),el('span','muted',job.period));
+   meta.append(el('strong','',job.name));if(!SiteSettings.isCurrentPeriod(job.period)&&job.period)meta.append(el('span','muted',job.period));
    for(const r of job.roles||[]){
     const role=el('div','career-role');role.append(el('h4','',r.title));
     if(r.period)role.append(el('p','career-period',r.period));

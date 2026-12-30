@@ -1,6 +1,7 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const esbuild=require('esbuild');
+const SiteSettings=require('../site-settings.js');
 const dist=path.join(__dirname,'..','dist');
 fs.rmSync(dist,{recursive:true,force:true});fs.mkdirSync(dist,{recursive:true});
 for(const name of ['index.html','style.css','main.js','shared.js','theme.js','site-settings.js','media-layout.js','projects.json','profile.json','keywords.json','admin','about']){
@@ -8,7 +9,7 @@ for(const name of ['index.html','style.css','main.js','shared.js','theme.js','si
 }
 // Static fallback is public: exclude hidden CV detail from the served JSON.
 const profile=JSON.parse(fs.readFileSync(path.join(dist,'profile.json'),'utf8'));
-const current=(profile.experience||[]).filter(j=>/\bPresent\b/i.test(j.period)).map(j=>({name:j.name,period:j.period,roles:j.roles.map(({title,period})=>({title,period}))}));
+const current=SiteSettings.splitExperience(profile.experience||[]).current.map(j=>({name:j.name,period:j.period,roles:j.roles.map(({title,period})=>({title,period}))}));
 const publicProfile=Object.fromEntries(['name','korean_name','title','location','email','intro'].map(k=>[k,profile[k]]));
 fs.writeFileSync(path.join(dist,'profile.json'),JSON.stringify({...publicProfile,current,show_experience:false,show_education:false,show_project_period:false,experience:[],education:[]}));
 // The default public fallback also hides project dates.

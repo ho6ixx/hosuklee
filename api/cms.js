@@ -82,7 +82,7 @@ module.exports=async function handler(req,res){
   }
   const t=await load(),{projects,profile}=decode(t),adminData=()=>({projects:projects.map(p=>({...p,version:version(p)})),profile,profileVersion:version(profile)});
   if(isPublic){
-   const current=profile.experience.filter(j=>/\bPresent\b/i.test(j.period)).map(j=>({name:j.name,period:j.period,roles:j.roles.map(r=>({title:r.title,period:r.period}))}));
+   const current=SiteSettings.splitExperience(profile.experience).current.map(j=>({name:j.name,period:j.period,roles:j.roles.map(r=>({title:r.title,period:r.period}))}));
    const publicProfile={...Object.fromEntries([...scalar,...displayKeys,...flags,...Object.keys(SiteSettings.defaults)].map(k=>[k,profile[k]])),current,experience:profile.show_experience?profile.experience:[],education:profile.show_education?profile.education:[]};
    return res.status(200).json({projects:projects.filter(p=>p.published).map(({contributions,period,...p})=>({...p,...(profile.show_project_period?{period}:{})})),profile:publicProfile});
   }

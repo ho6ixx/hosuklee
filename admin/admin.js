@@ -307,7 +307,7 @@ function renderProfileEditor(p){
  }
  identity.prepend(el('legend','','기본 프로필'));aboutPanel.prepend(identity);
  const settings=el('fieldset','site-settings-group');
- for(const [k,label] of [['show_experience','경력 전체 공개'],['show_education','학력 공개']])toggle(settings,k,label,p[k]===true,visibility);
+ for(const [k,label] of [['show_experience','이전 경력 공개 (Previously)'],['show_education','학력 공개']])toggle(settings,k,label,p[k]===true,visibility);
  addGroup(aboutPanel,'About 공개 설정',settings,false);
  const extra=el('fieldset','site-settings-group');
  for(const [k,label] of [['expertise','전문 분야 (줄마다 하나)'],['tools','툴 및 기술 (줄마다 하나)'],['languages','언어 (줄마다 하나)']]){
@@ -316,7 +316,7 @@ function renderProfileEditor(p){
  addGroup(aboutPanel,'전문 분야 / 툴 / 언어',extra,true);
  const experience=el('fieldset'),jobs=el('div');experience.append(el('legend','','경력'),jobs);
  function jobRow(job={}){
-   const row=el('div','profile-edit-row');const name=field('회사',job.name||''),period=field('재직 기간',job.period||''),roles=el('div');
+   const row=el('div','profile-edit-row');const name=field('회사',job.name||''),period=field('재직 기간 (현재 재직 중이면 Present)',job.period||''),roles=el('div');
    row.append(name.wrap,period.wrap,roles);
    function roleRow(role={}){
      const box=el('div','profile-role-edit'),title=field('직함',role.title||''),rp=field('기간 (선택)',role.period||''),bullets=field('업무 (줄마다 하나)',(role.bullets||[]).join('\n'),true);
