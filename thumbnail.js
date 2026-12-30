@@ -1,6 +1,7 @@
 /* Authenticated metadata lookup only; no video downloads, no private-network access. */
 const https=require('node:https');
 const dns=require('node:dns').promises;
+const {spotifyResource}=require('./site-settings.js');
 function publicV4(ip){
  const parts=ip.split('.').map(Number);if(parts.length!==4||parts.some(x=>!Number.isInteger(x)||x<0||x>255))return false;
  const [a,b,c]=parts;
@@ -38,6 +39,13 @@ function ogImage(html,base){
 async function thumbnail(raw){
  const u=parseUrl(raw);if(!u)return '';
  const host=u.hostname.toLowerCase();
+ const spotify=spotifyResource(u.href);
+ if(spotify){
+  // Metadata only; no music file or stream is downloaded.
+  const {body}=await readPublic('https://open.spotify.com/oembed?url='+encodeURIComponent(spotify.url));
+  const image=parseUrl(JSON.parse(body).thumbnail_url);
+  return image&&(/(^|\.)scdn\.co$/.test(image.hostname)||image.hostname==='image-cdn-ak.spotifycdn.com')?image.href:'';
+ }
  if(/(^|\.)instagram\.com$|(^|\.)facebook\.com$|(^|\.)tiktok\.com$/.test(host))return '';
  if(['vimeo.com','www.vimeo.com','player.vimeo.com'].includes(host)){
   const {body}=await readPublic('https://vimeo.com/api/oembed.json?url='+encodeURIComponent(u.href));

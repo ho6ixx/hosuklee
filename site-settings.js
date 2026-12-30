@@ -22,6 +22,17 @@
  }
  const mediaModes=['auto','embed','inline','overlay','link'],mediaWidths=['auto','full','half','third'],mediaRatios=['original','16:9','4:5','1:1','9:16'];
  function mediaOptions(item={}){return {display_mode:mediaModes.includes(item.display_mode)?item.display_mode:'auto',width:mediaWidths.includes(item.width)?item.width:'auto',ratio:mediaRatios.includes(item.ratio)?item.ratio:'original',cover_mode:['auto','manual','none'].includes(item.cover_mode)?item.cover_mode:item.cover_url?'manual':'auto'};}
- const settings={fields,defaults,orders,normalize,mediaModes,mediaWidths,mediaRatios,mediaOptions};
+ // Parse only canonical, authorized Spotify links, never arbitrary iframe HTML.
+ function spotifyResource(value){
+  try{
+   const u=new URL(value);
+   if(u.protocol!=='https:'||u.hostname!=='open.spotify.com'||u.port||u.username||u.password)return null;
+   const match=u.pathname.match(/^\/(?:intl-[a-z]{2}(?:-[a-z]{2})?\/)?(?:embed\/)?(track|album|playlist)\/([A-Za-z0-9]{22})\/?$/i);
+   if(!match)return null;
+   const type=match[1].toLowerCase(),id=match[2];
+   return {type,id,url:'https://open.spotify.com/'+type+'/'+id,src:'https://open.spotify.com/embed/'+type+'/'+id};
+  }catch{return null;}
+ }
+ const settings={fields,defaults,orders,normalize,mediaModes,mediaWidths,mediaRatios,mediaOptions,spotifyResource};
  if(typeof module==='object'&&module.exports)module.exports=settings;else root.SiteSettings=settings;
 })(typeof globalThis!=='undefined'?globalThis:this);

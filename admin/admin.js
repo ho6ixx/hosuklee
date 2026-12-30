@@ -60,7 +60,7 @@ function linkRow(link={label:'',url:'',type:'auto'}){
     uploading=true;autoButton.disabled=true;setStatus('영상 썸네일 생성 중…');
     row.pending=(async()=>{try{const asset=await videoPoster(target),{uploadMedia}=await import('/admin/blob-client.js');const result=await uploadMedia(asset,slug,()=>{});if(row.isConnected&&url.value.trim()===target){row.autoCover=result.url;updatePreview();setStatus('자동 썸네일 생성 완료. 저장해 주세요.');}}catch(e){setStatus(e.message||'썸네일 생성 실패');}finally{uploading=false;autoButton.disabled=false;}})();return;
    }
-   if(kind!=='link'&&provider?.name!=='Vimeo')return;
+   if(kind!=='link'&&!['Vimeo','Spotify'].includes(provider?.name))return;
    autoButton.disabled=true;note.textContent='자동 이미지 확인 중…';
    const request=thumbnailQueue.then(async()=>{try{if(!row.isConnected||!authorized||url.value.trim()!==target||coverMode.value!=='auto')return;const result=await api('thumbnail',{method:'POST',body:{url:target}});if(row.isConnected&&url.value.trim()===target&&coverMode.value==='auto'){row.autoCover=result.cover_url||'';updatePreview();if(force)setStatus(row.autoCover?'자동 썸네일 등록 완료. 저장해 주세요.':'원본에서 썸네일을 제공하지 않습니다.');}}catch(e){if(force)setStatus('자동 썸네일을 불러올 수 없습니다.');}finally{autoButton.disabled=false;}});
    row.pending=request;thumbnailQueue=request.catch(()=>{});
@@ -89,7 +89,7 @@ function linkRow(link={label:'',url:'',type:'auto'}){
  uploadRow.append(file,uploadButton);details.append(summary,coverMode,cover,note,previewRoot,uploadRow,autoButton,removeButton);details.open=!!cover.value;
  const opts=SiteSettings.mediaOptions(link),optionRow=el('div','media-options');
  function selectOption(title,values,current){const wrap=el('label','profile-field',title),select=el('select');for(const [value,name] of values){const o=el('option','',name);o.value=value;select.append(o);}select.value=current;wrap.append(select);optionRow.append(wrap);return select;}
- row.modeField=selectOption('노출 방식',[['auto','자동 (임베드는 오버레이)'],['embed','바로 노출'],['inline','커버 + 인라인 임베드'],['overlay','커버 + 오버레이 임베드'],['link','커버 + 외부 링크']],opts.display_mode);
+ row.modeField=selectOption('노출 방식',[['auto','자동 (Spotify 바로 노출)'],['embed','바로 노출'],['inline','커버 + 인라인 임베드'],['overlay','커버 + 오버레이 임베드'],['link','커버 + 외부 링크']],opts.display_mode);
  row.widthField=selectOption('가로폭',[['auto','자동'],['full','100%'],['half','50%'],['third','33.3%']],opts.width);
  row.ratioField=selectOption('커버 비율',[['original','원본'],['16:9','16:9'],['4:5','4:5'],['1:1','1:1'],['9:16','9:16']],opts.ratio);
  details.prepend(optionRow);details.open=false;
