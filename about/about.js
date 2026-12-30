@@ -14,17 +14,21 @@ profile().then(p=>{
   root.append(block);
  }
  if(p.show_experience&&previous.length){
-  const block=el('section','about-resume');block.append(el('h3','',settings.experience_heading));
+  const block=el('section','about-current about-previous');block.append(el('h3','',settings.experience_heading));
   for(const job of previous){
-   const row=el('div','career-row'),meta=el('div','career-meta'),roles=el('div');
-   meta.append(el('strong','',job.name));if(!SiteSettings.isCurrentPeriod(job.period)&&job.period)meta.append(el('span','muted',job.period));
-   for(const r of job.roles||[]){
-    const role=el('div','career-role');role.append(el('h4','',r.title));
-    if(r.period)role.append(el('p','career-period',r.period));
-    if(r.bullets?.length){const ul=el('ul','profile-list');for(const b of r.bullets)ul.append(el('li','',b));role.append(ul);}
-    roles.append(role);
+   const entry=el('div','previous-entry'),roles=job.roles||[];
+   const titles=roles.map(r=>r.title).filter(Boolean).join(' → ');
+   entry.append(el('p','previous-line',titles?job.name+' — '+titles:job.name));
+   if(!SiteSettings.isCurrentPeriod(job.period)&&job.period)entry.append(el('p','previous-detail',job.period));
+   for(const r of roles){
+    if(!r.period&&!r.bullets?.length)continue;
+    const detail=el('div','previous-detail');
+    if(roles.length>1)detail.append(el('p','',r.title));
+    if(r.period)detail.append(el('p','',r.period));
+    if(r.bullets?.length){const ul=el('ul','profile-list');for(const b of r.bullets)ul.append(el('li','',b));detail.append(ul);}
+    entry.append(detail);
    }
-   row.append(meta,roles);block.append(row);
+   block.append(entry);
   }
   root.append(block);
  }
