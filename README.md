@@ -66,3 +66,5 @@ The CMS is a small single-editor content store, with up to 999 populated data ro
 - Homepage hover thumbnails have been removed entirely, including the old admin display switch. Existing project cover and media URLs remain intact; detail-page media covers still work.
 
 - Admin > 사이트 설정 > 기본 설정 > 헤더 메뉴 글자 굵기 controls the public navigation (Regular 400 / Medium 500 / Semibold 600 / Bold 700). Defaults to Medium, saves as PROFILE.nav_weight, and leaves the wordmark, Contact and project titles unchanged.
+
+- COLOR uses the selected page foreground/background, except identical-color combinations use a readable recovery button. SHUFFLE picks a different curated pairing from the spectrum, sometimes inverted, while manual sliders remain unrestricted. Clicking the independent wordmark period shuffles as well; clicking the name still navigates home. Both respect the CMS color-control visibility setting.
