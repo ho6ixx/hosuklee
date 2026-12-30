@@ -336,3 +336,7 @@ html[data-identical-colors] .theme-control .theme-toggle{--bg:#ffffff;--ink:#222
 .embed.map{aspect-ratio:16/9;min-height:300px}
 .visual-grid:not(.grid-twelve) .media-card.map-card.media-width-auto{grid-column:1/-1}
 @media(max-width:750px){.embed.map{aspect-ratio:4/3;min-height:280px}}
+
+/* Project media frames follow the visitor's text color, not the caption. */
+.public-page .visual-grid .media-card :is(.media-asset,.embed,.cover-trigger),
+.public-page .media-dialog :is(.media-asset,.embed){border:1px solid var(--ink);border-radius:0}
