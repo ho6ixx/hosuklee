@@ -29,7 +29,7 @@ const Portfolio = (() => {
       if (p[0]==='playlist' && /^[A-Za-z0-9_-]{10,100}$/.test(u.searchParams.get('list')||'')) return {name:'YouTube playlist',src:'https://www.youtube-nocookie.com/embed/videoseries?list='+encodeURIComponent(u.searchParams.get('list')),shape:'landscape'};
       if (/^[A-Za-z0-9_-]{11}$/.test(id || '')) return {name:'YouTube',src:'https://www.youtube-nocookie.com/embed/'+id,shape:p[0]==='shorts'?'portrait':'landscape'};
     }
-    if (['instagram.com','www.instagram.com'].includes(h) && ['p','reel','tv'].includes(p[0]) && /^[A-Za-z0-9_-]+$/.test(p[1]||'')) return {name:'Instagram',src:'https://www.instagram.com/'+p[0]+'/'+p[1]+'/embed/',shape:'social'};
+    if (['instagram.com','www.instagram.com'].includes(h) && ['p','reel','tv'].includes(p[0]) && /^[A-Za-z0-9_-]+$/.test(p[1]||'')) return {name:'Instagram',src:'https://www.instagram.com/'+p[0]+'/'+p[1]+'/embed/',shape:'social',format:p[0]==='p'?'post':'reel'};
     if (['vimeo.com','www.vimeo.com','player.vimeo.com'].includes(h)) {
       const id = p[0]==='video'?p[1]:p[0];
       if (/^\d+$/.test(id||'')) return {name:'Vimeo',src:'https://player.vimeo.com/video/'+id,shape:'landscape'};
@@ -45,12 +45,25 @@ const Portfolio = (() => {
     return provider(item.url)?.src?'embed':'link';
   }
   const isVisual=item=>['image','video','embed'].includes(mediaType(item))||(mediaType(item)==='link'&&!!safeUrl(item.cover_url));
+  // Instagram embeds are cross-origin. Use a responsive fallback and accept
+  // height measurements only from the actual Instagram frame that sent them.
+  window.addEventListener('message',event=>{
+    if(!['https://www.instagram.com','https://instagram.com'].includes(event.origin))return;
+    let data=event.data;
+    if(typeof data==='string'){try{data=JSON.parse(data);}catch{return;}}
+    if(!data||data.type!=='MEASURE')return;
+    const height=Number(data.details?.height??data.height);
+    if(!Number.isFinite(height)||height<150||height>4000)return;
+    for(const frame of document.querySelectorAll('.embed.social iframe')){
+      if(frame.contentWindow===event.source){frame.style.height=Math.ceil(height+4)+'px';break;}
+    }
+  });
   function mediaCard(item) {
     const u=safeUrl(item.url), info=provider(item.url),type=mediaType(item);
     if(!u||!info||type==='invalid')return null;
     const card=el('article','media-card '+(type==='embed'?(info.shape+'-card'):type+'-card'));
     if(type==='embed'&&info.src){
-      const body=el('div','embed '+info.shape),frame=el('iframe');
+      const body=el('div','embed '+info.shape+(info.format?' social-'+info.format:'')),frame=el('iframe');
       frame.title=item.label||info.name;frame.src=info.src;frame.loading='lazy';frame.referrerPolicy='strict-origin-when-cross-origin';
       frame.allow='fullscreen; encrypted-media; picture-in-picture';frame.allowFullscreen=true;body.append(frame);card.append(body);
     }else if(type==='image'||type==='video'){
