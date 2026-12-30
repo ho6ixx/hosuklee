@@ -61,7 +61,7 @@ The CMS is a small single-editor content store, with up to 999 populated data ro
 
 ## Classic archive and visitor colors
 - The public homepage opens directly on the archive; the old hero is removed from the public page. Client/title/arrow rows restore inset dividers and bold titles. Main / Design controls archive_font and show_archive_client (new defaults 32px and ON, respectively); the earlier layout's settings keys are retained for compatibility. Project/media data and saved alignment are unchanged.
-- The site's final wordmark period is rendered in an inverted block. The fixed footer centers COLOR on desktop and mobile. Background and text each have one continuous multicolor slider (white, pastels, vivid colors, dark shades and black); SWAP and RESET are available. Changes are saved to the visitor's own browser only and require a 4.5:1 contrast ratio; third-party embeds and media retain their original colors. The COLOR control can be hidden in Admin > 사이트 설정.
+- The site's final wordmark period is rendered in an inverted block. The fixed footer centers COLOR on desktop and mobile. Background and text each have one continuous multicolor slider (white, pastels, vivid colors, dark shades and black); SWAP and RESET are available. Changes are saved to the visitor's own browser only with no contrast restriction, even identical colors. The COLOR panel stays white / #222222 so RESET can always restore the defaults; third-party embeds and media retain their original colors. The COLOR control can be hidden in Admin > 사이트 설정.
 
 - Homepage hover thumbnails have been removed entirely, including the old admin display switch. Existing project cover and media URLs remain intact; detail-page media covers still work.
 

@@ -225,7 +225,7 @@ html{scroll-padding-top:var(--header-height)}
 .public-page .footer{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);z-index:35}
 .public-page .footer>span{grid-column:1;grid-row:1;justify-self:start}
 .public-page .footer>#kst-clock{grid-column:3;grid-row:1;justify-self:end}
-.theme-control{grid-column:2;grid-row:1;justify-self:center}
+.theme-control{grid-column:2;grid-row:1;justify-self:center;--bg:#ffffff;--ink:#222222;color:var(--ink)}
 .theme-toggle,.theme-panel button{border:1px solid var(--ink);background:var(--bg);color:var(--ink);padding:4px 9px;font:inherit;line-height:1.25}
 .theme-toggle{letter-spacing:.045em;font-weight:600}
 .theme-toggle:hover,.theme-panel button:hover,.theme-toggle[aria-expanded=true]{background:var(--ink);color:var(--bg)}
@@ -239,8 +239,6 @@ html{scroll-padding-top:var(--header-height)}
 .theme-slider input{width:100%;margin:0;accent-color:var(--ink)}
 .theme-slider output{text-align:right;font-variant-numeric:tabular-nums}
 .theme-actions{margin-top:12px;justify-content:flex-end}
-.theme-status{font-size:12px;margin:8px 0 0}
-.theme-status:empty{display:none}
 @media(max-width:750px){.public-page .footer{grid-template-columns:minmax(0,1fr) auto minmax(0,1.55fr);gap:4px;padding-inline:12px}.public-page .footer>#kst-clock{font-size:10px;white-space:normal;line-height:1.15}.theme-toggle{padding:4px 6px}.public-page .footer>span{font-size:10px}}
 .theme-slider input[type=range]{appearance:none;-webkit-appearance:none;height:30px;background:transparent;cursor:pointer;display:block}
 .theme-slider input[type=range]::-webkit-slider-runnable-track{height:18px;background:var(--spectrum);border:1px solid var(--ink)}
@@ -251,3 +249,7 @@ html{scroll-padding-top:var(--header-height)}
 
 /* CMS-controlled public header navigation weight. */
 .public-page .masthead nav a{font-weight:var(--nav-weight,500)}
+
+/* Recovery controls stay readable even when the page colors match. */
+.theme-control .theme-toggle,.theme-control .theme-panel{outline:1px solid #ffffff;outline-offset:0}
+.theme-control :is(button,input):focus-visible{outline:2px solid #222222;outline-offset:2px}
