@@ -24,6 +24,10 @@ const Portfolio = (() => {
     const u = safeUrl(value);
     if (!u) return null;
     const h = u.hostname.toLowerCase(), p = u.pathname.split('/').filter(Boolean);
+    // Only Google-generated map embed URLs, not arbitrary iframes or redirects.
+    if(['www.google.com','google.com'].includes(h)&&!u.port&&u.pathname==='/maps/embed'&&u.searchParams.get('pb')?.startsWith('!')){
+      return {name:'Google Maps',src:u.href,shape:'map'};
+    }
     const spotify=SiteSettings.spotifyResource(value);
     if(spotify)return {name:'Spotify',src:spotify.src,shape:'spotify',format:spotify.type,height:spotify.type==='track'?152:352};
     if (['youtube.com','www.youtube.com','m.youtube.com','youtu.be','www.youtube-nocookie.com'].includes(h)) {
@@ -84,7 +88,7 @@ const Portfolio = (() => {
     if(type==='link')return 'link';
     if(type==='image')return mode==='link'?'link':'embed';
     if(mode!=='auto')return mode;
-    if(type==='embed'&&provider(item.url)?.name==='Spotify')return 'embed';
+    if(type==='embed'&&['Spotify','Google Maps'].includes(provider(item.url)?.name))return 'embed';
     return type==='embed'?'overlay':type==='video'&&coverSources(item).length?'inline':'embed';
   }
   function mediaBody(item,info,type){
@@ -92,6 +96,7 @@ const Portfolio = (() => {
       const body=el('div','embed '+info.shape+(info.format?' '+info.shape+'-'+info.format:'')),frame=el('iframe');
       frame.title=item.label||info.name;frame.src=info.src;frame.loading='lazy';frame.referrerPolicy='strict-origin-when-cross-origin';
       if(info.name==='Spotify'){body.style.setProperty('--spotify-height',info.height+'px');frame.height=String(info.height);frame.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';}
+      else if(info.name==='Google Maps'){frame.allow='fullscreen';}
       else frame.allow='fullscreen; encrypted-media; picture-in-picture';frame.allowFullscreen=true;body.append(frame);return body;
     }
     const asset=el(type==='image'?'img':'video','media-asset');asset.src=item.url;asset.referrerPolicy='no-referrer';
