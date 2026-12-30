@@ -11,10 +11,11 @@ function coverFor(p){
 function row(p,index=0){
   const a=el('a','project-row');a.href='#project/'+encodeURIComponent(p.slug);
   const name=el('h3','',p.title);a.append(name);a.dataset.align=siteSettings.project_alignment==='alternate'?(index%2?'right':'left'):siteSettings.project_alignment;
-  if(siteSettings.show_client||profileData?.show_project_period){
-    const meta=el('div','project-meta');if(siteSettings.show_client&&p.client)meta.append(el('span','',p.client));
+  if(siteSettings.show_archive_client||profileData?.show_project_period){
+    const meta=el('div','project-meta');if(siteSettings.show_archive_client&&p.client)meta.append(el('span','',p.client));
     if(profileData?.show_project_period&&p.period)meta.append(el('span','',p.period));if(meta.childElementCount)a.append(meta);
   }
+  const arrow=el('span','arrow','↗');arrow.setAttribute('aria-hidden','true');a.append(arrow);
   const cover=siteSettings.show_hover_cover&&coverFor(p);
   if(cover?.length){const image=el('img','project-hover-image');image.alt='';image.loading='lazy';image.referrerPolicy='no-referrer';a.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')Portfolio.loadCover(image,cover,()=>image.remove());},{once:true});a.append(image);}
   return a;
@@ -23,7 +24,6 @@ let homeTitleObserver,homeFitGeneration=0;
 function showHome(){
   titleObserver?.disconnect();homeTitleObserver?.disconnect();
   if(!document.querySelector('#work-list'))main.innerHTML=home;
-  const hero=document.querySelector('.hero');hero.hidden=!siteSettings.show_hero;hero.querySelector('h1').textContent=siteSettings.hero_text;
   for(const type of siteSettings.section_order.split(',')){
     const section=document.getElementById(type);main.append(section);section.hidden=!siteSettings['show_'+type];
     const list=document.getElementById(type+'-list');list.replaceChildren();records.filter(p=>p.category===type).forEach((p,i)=>list.append(row(p,i)));
@@ -39,7 +39,7 @@ function fitHomeTitles(){
   if(!width||(!force&&widths.get(title)===width))return;
   widths.set(title,width);title.style.fontSize='';title.style.whiteSpace='';
   if(mobile)return;
-  const base=parseFloat(getComputedStyle(title).fontSize),minimum=Math.min(28,base);
+  const base=parseFloat(getComputedStyle(title).fontSize),minimum=Math.min(20,base);
   title.style.whiteSpace='nowrap';
   const range=document.createRange();range.selectNodeContents(title);
   const fits=size=>{title.style.fontSize=size+'px';return range.getBoundingClientRect().width<=width-.5&&title.scrollWidth<=width+1;};
@@ -130,7 +130,6 @@ function route(){
 function renderProfile(){
   if(!profileData)return;
   const p=profileData;
-  document.querySelector('#hero-title').textContent=p.title;
   for(const [id,key,defaultTitle] of [['work','work','PROJECTS'],['additional','additional','INDEPENDENT'],['music','music','MUSIC & CULTURE']]){
     const heading=document.querySelector('#'+id+' .section-head h2');
     const title=p[key+'_heading']||defaultTitle,href=Portfolio.displayUrl(p[key+'_heading_url']);

@@ -258,10 +258,9 @@ function renderProfileEditor(p){
  const inputs={},sections={},visibility={},siteInputs={},normalized=SiteSettings.normalize(p);
  const fieldMap=new Map(SiteSettings.fields.map(f=>[f[0],f]));
  const groups=[
-  [homePanel,'프로젝트 목록',['project_alignment','project_font','page_gutter','show_client','show_hover_cover','section_order','show_work','show_additional','show_music'],false],
-  [homePanel,'메인 헤드라인',['show_hero','hero_text'],false],
-  [homePanel,'고급 디자인 설정',['project_gap','section_gap','project_line_height','media_gap'],true],
-  [sitePanel,'기본 설정',['site_name','footer_text','show_clock','nav_work','nav_additional','nav_music','nav_about'],false],
+  [homePanel,'프로젝트 목록',['project_alignment','archive_font','page_gutter','show_archive_client','show_hover_cover','section_order','show_work','show_additional','show_music'],false],
+  [homePanel,'고급 디자인 설정',['section_column','project_gap','section_gap','project_line_height','media_gap'],true],
+  [sitePanel,'기본 설정',['site_name','footer_text','show_clock','show_color_control','nav_work','nav_additional','nav_music','nav_about'],false],
   [sitePanel,'검색 / 브라우저 설정',['seo_title','seo_description','favicon_url'],true],
   [sitePanel,'고급 페이지 문구',['back_label'],true],
   [aboutPanel,'섹션 제목',['about_heading','current_heading','experience_heading','education_heading'],true]
@@ -290,9 +289,8 @@ function renderProfileEditor(p){
  const sample=el('div','settings-preview');sample.hidden=true;
  homePanel.append(action('메인 레이아웃 미리보기',()=>{
   const values=Object.fromEntries(Object.entries(siteInputs).map(([k,input])=>[k,input.type==='checkbox'?input.checked:input.value])),cfg=SiteSettings.normalize(values);
-  sample.replaceChildren();sample.style.setProperty('--sample-font',Math.round(cfg.project_font*.58)+'px');sample.style.setProperty('--sample-gap',Math.round(cfg.section_gap*.4)+'px');
-  if(cfg.show_hero)sample.append(el('h2','sample-hero',cfg.hero_text));
-  for(const key of cfg.section_order.split(',')){if(!cfg['show_'+key])continue;const section=el('div','sample-section'),list=el('div','sample-list');section.append(el('strong','',inputs[key+'_heading']?.value||key.toUpperCase()),list);rows.filter(p=>p.category===key&&p.published).slice(0,4).forEach((p,i)=>{const name=el('div','',p.title);name.style.textAlign=cfg.project_alignment==='alternate'?(i%2?'right':'left'):cfg.project_alignment;list.append(name);});sample.append(section);}
+  sample.replaceChildren();sample.style.setProperty('--sample-font',Math.round(cfg.archive_font*.58)+'px');sample.style.setProperty('--sample-gap',Math.round(cfg.section_gap*.4)+'px');sample.style.setProperty('--sample-column',cfg.section_column+'%');
+  for(const key of cfg.section_order.split(',')){if(!cfg['show_'+key])continue;const section=el('div','sample-section'),list=el('div','sample-list');section.append(el('strong','',inputs[key+'_heading']?.value||key.toUpperCase()),list);rows.filter(p=>p.category===key&&p.published).slice(0,4).forEach((p,i)=>{const row=el('div','sample-row'),name=el('span','sample-name',p.title);name.style.textAlign=cfg.project_alignment==='alternate'?(i%2?'right':'left'):cfg.project_alignment;row.append(el('span','sample-client',cfg.show_archive_client?p.client||'':''),name,el('span','sample-arrow','↗'));list.append(row);});sample.append(section);}
   sample.hidden=false;
  }));homePanel.append(sample);
  const identity=el('fieldset','site-settings-group');
