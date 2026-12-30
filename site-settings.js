@@ -21,7 +21,13 @@
   }return out;
  }
  const mediaModes=['auto','embed','inline','overlay','link'],mediaWidths=['auto','full','half','third'],mediaRatios=['original','16:9','4:5','1:1','9:16'];
- function mediaOptions(item={}){return {display_mode:mediaModes.includes(item.display_mode)?item.display_mode:'auto',width:mediaWidths.includes(item.width)?item.width:'auto',ratio:mediaRatios.includes(item.ratio)?item.ratio:'original',cover_mode:['auto','manual','none'].includes(item.cover_mode)?item.cover_mode:item.cover_url?'manual':'auto'};}
+ function gridOptions(item={}){
+  const mode=["legacy","auto","custom"].includes(item.layout_mode)?item.layout_mode:"legacy";
+  const integer=(v,f,min,max)=>v!==""&&v!=null&&Number.isInteger(Number(v))?Math.max(min,Math.min(max,Number(v))):f;
+  const span=integer(item.grid_span,12,1,12);
+  return {layout_mode:mode,grid_span:span,grid_start:integer(item.grid_start,1,1,13-span),grid_break:item.grid_break===true||String(item.grid_break).toUpperCase()==="TRUE",grid_ratio:Number.isFinite(Number(item.grid_ratio))&&Number(item.grid_ratio)>0?Math.min(20,Number(item.grid_ratio)):0};
+ }
+ function mediaOptions(item={}){return {...gridOptions(item),display_mode:mediaModes.includes(item.display_mode)?item.display_mode:'auto',width:mediaWidths.includes(item.width)?item.width:'auto',ratio:mediaRatios.includes(item.ratio)?item.ratio:'original',cover_mode:['auto','manual','none'].includes(item.cover_mode)?item.cover_mode:item.cover_url?'manual':'auto'};}
  // Parse only canonical, authorized Spotify links, never arbitrary iframe HTML.
  function spotifyResource(value){
   try{
@@ -33,6 +39,6 @@
    return {type,id,url:'https://open.spotify.com/'+type+'/'+id,src:'https://open.spotify.com/embed/'+type+'/'+id};
   }catch{return null;}
  }
- const settings={fields,defaults,orders,normalize,mediaModes,mediaWidths,mediaRatios,mediaOptions,spotifyResource};
+ const settings={fields,defaults,orders,normalize,mediaModes,mediaWidths,mediaRatios,mediaOptions,gridOptions,spotifyResource};
  if(typeof module==='object'&&module.exports)module.exports=settings;else root.SiteSettings=settings;
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -133,6 +133,22 @@ const Portfolio = (() => {
     const link=el('a','media-link');link.href=u.href;link.target='_blank';link.rel='noopener noreferrer';
     link.append(el('span','',item.label||info.name),el('span','muted',(type==='image'?'Image':type==='video'?'Video':info.name)+' ↗'));card.append(link);return card;
   }
+  function mediaGallery(grid,items){
+    const entries=[];
+    for(const item of items){
+      const node=mediaCard(item);if(!node)continue;
+      grid.append(node);entries.push({item,node,kind:mediaType(item),ratio:SiteSettings.gridOptions(item).grid_ratio||1.5});
+    }
+    if(!entries.some(e=>SiteSettings.gridOptions(e.item).layout_mode!=='legacy'))return grid;
+    const update=()=>MediaLayout.apply(grid,entries);
+    for(const e of entries){
+      const asset=e.node.querySelector('img.media-asset, video.media-asset, .link-cover-image');
+      if(!asset)continue;
+      const measure=()=>{const w=asset.naturalWidth||asset.videoWidth,h=asset.naturalHeight||asset.videoHeight;if(w&&h){e.ratio=w/h;update();}};
+      asset.addEventListener('load',measure);asset.addEventListener('loadedmetadata',measure);measure();
+    }
+    update();return grid;
+  }
   function projectCredits(value){
     if(typeof value!=='string'||!value.trim())return null;
     const block=el('section','project-credits');block.append(el('h2','','CREDITS'),el('p','',value.trim()));return block;
@@ -165,7 +181,7 @@ const Portfolio = (() => {
   }
   const projects=async()=> (await publicData()).projects;
   const profile=async()=> (await publicData()).profile;
-  return {el,safeUrl,displayUrl,renderContact,renderSite,projectCredits,provider,mediaCard,mediaType,isVisual,coverSources,loadCover,config,api,projects,profile};
+  return {el,safeUrl,displayUrl,renderContact,renderSite,projectCredits,provider,mediaCard,mediaGallery,mediaType,isVisual,coverSources,loadCover,config,api,projects,profile};
 })();
 
 

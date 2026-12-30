@@ -276,3 +276,44 @@ html[data-identical-colors] .theme-control .theme-toggle{--bg:#ffffff;--ink:#222
 
 /* Contact follows the same section rhythm as Currently and Education. */
 .about-contact .about-email{font-size:var(--about-email-font,16px);margin-top:0;max-width:100%;overflow-wrap:anywhere;line-height:1.5}
+
+/* Responsive 12-column project galleries; legacy galleries retain their existing layout. */
+.public-page .visual-grid.grid-twelve,.admin .preview .media-grid.grid-twelve,.layout-canvas.grid-twelve{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:min(var(--media-gap,20px),2vw);align-items:start}
+.public-page .visual-grid.grid-twelve>.media-card,.admin .preview .media-grid.grid-twelve>.media-card,.layout-canvas.grid-twelve>.layout-cell{grid-column:var(--grid-start,1)/span var(--grid-span,12);grid-row:var(--grid-row,auto);min-width:0}
+.grid-twelve .media-asset{max-height:none;height:auto;object-fit:contain}
+.grid-twelve video.media-asset{aspect-ratio:auto}
+@media(max-width:750px){.public-page .visual-grid.grid-twelve,.admin .preview .media-grid.grid-twelve{grid-template-columns:minmax(0,1fr)}.public-page .visual-grid.grid-twelve>.media-card,.admin .preview .media-grid.grid-twelve>.media-card{grid-column:1/-1!important;grid-row:auto!important}}
+/* Staged visual editor. Controls are separate from media URLs and upload fields. */
+.layout-dialog{box-sizing:border-box;width:min(1500px,96vw);max-width:none;max-height:94dvh;overflow:auto;padding:0;background:#fff;color:#222;border:1px solid #222;--bg:#fff;--ink:#222}
+.layout-dialog::backdrop{background:#2229}
+.layout-shell{padding:16px;display:grid;gap:14px}
+.layout-toolbar{position:sticky;top:0;z-index:5;background:#fff;padding:10px 0;border-bottom:1px solid #222;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.layout-toolbar h2{margin:0;font-size:20px}
+.layout-toolbar .actions,.layout-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.layout-dialog .btn{padding:8px 12px;font:inherit;font-size:13px;border:1px solid #222;background:#fff;color:#222}
+.layout-dialog .btn:not(.secondary),.layout-dialog .btn[aria-pressed=true],.layout-dialog .btn:hover{background:#222;color:#fff}
+.layout-dialog button:disabled{opacity:.45;cursor:not-allowed}
+.layout-controls{border:1px solid #222;padding:10px}
+.layout-selection{flex-basis:100%;overflow-wrap:anywhere}
+.layout-field,.layout-check{display:flex;gap:5px;align-items:center;font-size:13px}
+.layout-field select{font:inherit;padding:6px 10px;background:#fff;color:#222;border:1px solid #222}
+.layout-viewport{min-width:0;overflow-x:auto}
+.layout-canvas{padding:6px;min-width:620px;position:relative}
+.layout-canvas.grid-twelve.grid-mobile{grid-template-columns:1fr;width:min(100%,390px);min-width:0;margin:auto}
+.layout-canvas.grid-mobile>.layout-cell{grid-row:auto;grid-column:1/-1}
+.layout-cell{position:relative;outline:1px solid #2223;cursor:pointer;min-width:0}
+.layout-cell.layout-selected{outline:2px solid #222}
+.layout-cell-content{overflow:hidden;min-width:0}
+.layout-visual{width:100%;height:auto;display:block;object-fit:contain}
+.layout-placeholder{background:#f3f3f3;color:#222;aspect-ratio:16/9;display:grid;place-items:center;font-size:13px;text-align:center;overflow-wrap:anywhere}
+.layout-caption{display:flex;align-items:start;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #222;font-size:11px;overflow-wrap:anywhere}
+.layout-cell-info{flex-shrink:0;font-variant-numeric:tabular-nums}
+.layout-drag,.layout-resize{position:absolute;z-index:2;width:29px;height:29px;display:grid;place-items:center;background:#222;color:#fff;border:1px solid #fff;touch-action:none;font:inherit;font-size:18px}
+.layout-drag{top:0;left:0;cursor:grab}.layout-resize{right:0;bottom:0;cursor:ew-resize}
+.layout-mobile .layout-drag,.layout-mobile .layout-resize{display:none}
+.layout-cell.layout-drop-target{outline:3px dashed #222;outline-offset:2px}
+.layout-gesturing{user-select:none}
+.layout-status{margin:0;min-height:1.2em}
+
+.grid-twelve .media-link{overflow-wrap:anywhere;flex-wrap:wrap}
+.layout-cell-info{max-width:100%;white-space:normal;flex-shrink:1}

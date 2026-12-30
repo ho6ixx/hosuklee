@@ -97,10 +97,7 @@ function showProject(p){
   if(p.credits)section.append(el('p','detail-credits',p.credits));
   if(p.links?.length){
     const media=el('section','media-section visual-section'),grid=el('div','media-grid visual-grid');
-    for(const l of p.links){
-      const card=mediaCard(l);if(!card)continue;
-      grid.append(card);
-    }
+    Portfolio.mediaGallery(grid,p.links);
     if(grid.childElementCount)media.append(grid);
     
     section.append(media);
