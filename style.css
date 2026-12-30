@@ -13,7 +13,7 @@
 .keyword{display:inline-flex;align-items:center}.keyword:not(:last-child)::after{content:"/";color:var(--muted);margin:0 13px}
 .detail-credits{font-size:14px;color:var(--muted);margin-bottom:20px}
 .visual-section{border:0;margin-top:38px;padding:0}.visual-grid{gap:30px 20px}.visual-grid .media-card{border:0;background:transparent;min-width:0}
-.visual-grid .media-card:first-child:not(.portrait-card):not(.social-card){grid-column:1/-1}
+.visual-grid:not(.grid-twelve) .media-card:first-child:not(.portrait-card):not(.social-card){grid-column:1/-1}
 .media-asset{width:100%;height:auto;display:block;background:var(--bg);max-height:85vh;object-fit:contain}
 video.media-asset{aspect-ratio:16/9;object-fit:contain}.visual-grid .media-link{padding:9px 0;gap:10px;border-bottom:1px solid var(--rule)}
 .external-links{margin-top:24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}.external-links .media-card{border:0;border-bottom:1px solid var(--rule);background:transparent}.external-links .media-link{padding:11px 0}
@@ -120,7 +120,7 @@ html{scroll-padding-top:var(--header-height)}
 .public-page .project-meta{display:flex;flex-direction:row;flex-wrap:wrap;gap:10px;margin-top:6px;font-size:12px}
 .public-page .visual-grid,.admin .preview .media-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--media-gap)}
 .visual-grid .media-card,.admin .preview .media-card{grid-column:span 3;min-width:0}
-.visual-grid .media-card:first-child:not(.portrait-card):not(.social-card){grid-column:1/-1}
+.visual-grid:not(.grid-twelve) .media-card:first-child:not(.portrait-card):not(.social-card){grid-column:1/-1}
 .visual-grid .media-card.media-width-full,.admin .preview .media-card.media-width-full{grid-column:1/-1}
 .visual-grid .media-card.media-width-half,.admin .preview .media-card.media-width-half{grid-column:span 3}
 .visual-grid .media-card.media-width-third,.admin .preview .media-card.media-width-third{grid-column:span 2}
@@ -332,5 +332,5 @@ html[data-identical-colors] .theme-control .theme-toggle{--bg:#ffffff;--ink:#222
 
 /* Google Maps: a live map, with a usable mobile viewport and public attribution. */
 .embed.map{aspect-ratio:16/9;min-height:300px}
-.visual-grid .media-card.map-card.media-width-auto{grid-column:1/-1}
+.visual-grid:not(.grid-twelve) .media-card.map-card.media-width-auto{grid-column:1/-1}
 @media(max-width:750px){.embed.map{aspect-ratio:4/3;min-height:280px}}
