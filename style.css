@@ -348,5 +348,14 @@ html[data-identical-colors] .theme-control .theme-toggle{--bg:#ffffff;--ink:#222
 }
 
 /* Constrain portrait images by their intrinsic aspect ratio instead of letterboxing inside a wider frame. */
-.public-page .visual-grid:not(.grid-twelve) img.media-asset,.public-page .media-dialog img.media-asset{width:min(100%,calc((85vh - 2px) * var(--image-ratio,1000) + 2px));margin-inline:auto}
-.admin .preview .media-grid:not(.grid-twelve) img.media-asset{width:min(100%,calc(85vh * var(--image-ratio,1000)));margin-inline:auto}
+.public-page .media-dialog img.media-asset{width:min(100%,calc((85vh - 2px) * var(--image-ratio,1000) + 2px));margin-inline:auto}
+:is(.public-page .visual-grid,.admin .preview .media-grid):not(.grid-twelve)>.media-card>img.media-asset{width:var(--media-caption-width,100%);margin-inline:auto}
+
+/* Keep each media caption and its rule aligned to the displayed media frame. */
+.public-page .visual-grid:not(.grid-twelve)>.media-card:has(>img.media-asset){--media-caption-width:min(100%,calc((85vh - 2px) * var(--image-ratio,1000) + 2px))}
+.admin .preview .media-grid:not(.grid-twelve)>.media-card:has(>img.media-asset){--media-caption-width:min(100%,calc(85vh * var(--image-ratio,1000)))}
+:is(.public-page .visual-grid,.admin .preview .media-grid)>.media-card:has(>.embed.portrait,>.inline-media>.embed.portrait){--media-caption-width:min(100%,400px)}
+:is(.public-page .visual-grid,.admin .preview .media-grid)>.media-card:has(>.embed.social,>.inline-media>.embed.social){--media-caption-width:min(100%,540px)}
+:is(.public-page .visual-grid,.admin .preview .media-grid)>.media-card>.media-link{width:var(--media-caption-width,100%);margin-inline:auto;overflow-wrap:anywhere;flex-wrap:wrap}
+:is(.public-page .visual-grid,.admin .preview .media-grid)>.media-card>.media-link>span:first-child{min-width:0}
+:is(.public-page .visual-grid,.admin .preview .media-grid)>.media-card>.media-link>.muted{margin-inline-start:auto}

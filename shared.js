@@ -91,7 +91,7 @@ const Portfolio = (() => {
     if(type==='embed'&&['Spotify','Google Maps'].includes(provider(item.url)?.name))return 'embed';
     return type==='embed'?'overlay':type==='video'&&coverSources(item).length?'inline':'embed';
   }
-  function mediaBody(item,info,type){
+  function mediaBody(item,info,type,card=null){
     if(type==='embed'&&info.src){
       const body=el('div','embed '+info.shape+(info.format?' '+info.shape+'-'+info.format:'')),frame=el('iframe');
       frame.title=item.label||info.name;frame.src=info.src;frame.loading='lazy';frame.referrerPolicy='strict-origin-when-cross-origin';
@@ -100,7 +100,7 @@ const Portfolio = (() => {
       else frame.allow='fullscreen; encrypted-media; picture-in-picture';frame.allowFullscreen=true;body.append(frame);return body;
     }
     const asset=el(type==='image'?'img':'video','media-asset');asset.src=item.url;asset.referrerPolicy='no-referrer';
-    if(type==='image'){asset.alt=item.label||'';asset.loading='lazy';asset.decoding='async';const measure=()=>{if(asset.naturalWidth&&asset.naturalHeight)asset.style.setProperty('--image-ratio',String(asset.naturalWidth/asset.naturalHeight));};asset.addEventListener('load',measure);measure();}
+    if(type==='image'){asset.alt=item.label||'';asset.loading='lazy';asset.decoding='async';const measure=()=>{if(asset.naturalWidth&&asset.naturalHeight){const ratio=String(asset.naturalWidth/asset.naturalHeight);asset.style.setProperty('--image-ratio',ratio);if(card)card.style.setProperty('--image-ratio',ratio);}};asset.addEventListener('load',measure);measure();}
     else{asset.controls=true;asset.playsInline=true;asset.preload='metadata';}
     asset.addEventListener('error',()=>asset.classList.add('media-unavailable'));return asset;
   }
@@ -119,7 +119,7 @@ const Portfolio = (() => {
     const opts=SiteSettings.mediaOptions(item),mode=mediaMode(item,type);
     const card=el('article','media-card '+(type==='embed'?info.shape+'-card':type+'-card')+' media-width-'+opts.width);
     const cover=coverSources(item),ratio=opts.ratio==='original'?(cover.length?'original':info.shape==='spotify'?'1:1':info.shape==='portrait'||info.shape==='social'&&info.format==='reel'?'9:16':'16:9'):opts.ratio;
-    if(mode==='embed'&&type!=='link')card.append(mediaBody(item,info,type));
+    if(mode==='embed'&&type!=='link')card.append(mediaBody(item,info,type,card));
     else if(mode!=='link'||cover.length){
       const trigger=el(mode==='link'?'a':'button','media-cover cover-trigger');
       if(mode==='link'){trigger.href=u.href;trigger.target='_blank';trigger.rel='noopener noreferrer';}else trigger.type='button';
