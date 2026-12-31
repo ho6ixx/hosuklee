@@ -171,7 +171,7 @@ const Portfolio = (() => {
   }
   function renderSite(p){
     const s=SiteSettings.normalize(p),doc=document.documentElement;
-    for(const [k,v] of Object.entries({gutter:s.page_gutter+'vw','section-column':s.section_column+'%','project-font':s.archive_font+'px','project-gap':s.project_gap+'px','section-gap':s.section_gap+'px','project-leading':s.project_line_height/100,'media-gap':s.media_gap+'px','nav-weight':s.nav_weight,'about-email-font':s.about_email_font+'px'}))doc.style.setProperty('--'+k,v);
+    for(const [k,v] of Object.entries({gutter:s.page_gutter+'vw','section-column':s.section_column+'%','project-font':s.archive_font+'px','project-gap':s.project_gap+'px','section-gap':s.section_gap+'px','project-leading':s.project_line_height/100,'media-gap':s.media_gap+'px','nav-weight':s.nav_weight,'keyword-weight':s.keyword_weight,'about-email-font':s.about_email_font+'px'}))doc.style.setProperty('--'+k,v);
     const wordmark=document.querySelector('.masthead .wordmark-name'),dot=document.querySelector('.masthead .wordmark-dot');if(wordmark){const name=s.site_name,hasDot=name.endsWith('.');wordmark.textContent=hasDot?name.slice(0,-1):name;if(dot)dot.hidden=!hasDot;}
     const foot=document.querySelector('.footer>span');if(foot)foot.textContent=s.footer_text;
     const clock=document.querySelector('#kst-clock');if(clock)clock.hidden=!s.show_clock;

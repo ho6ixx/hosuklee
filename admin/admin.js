@@ -252,7 +252,7 @@ $('edit-media-layout').addEventListener('click',()=>{
  }catch(err){handle(err);}
 });
 $('preview').addEventListener('click',()=>{
- try{const d=readForm(),root=$('preview-area'),details=el('div','keyword-line'),media=el('div','media-grid');d.keywords.forEach(s=>details.append(el('span','keyword',s)));Portfolio.mediaGallery(media,d.links);root.replaceChildren(el('h2','',d.title),details);const lineup=d.show_lineup?Portfolio.projectLineup(d.credits):null;if(lineup)root.append(lineup);const note=d.show_project_note?Portfolio.projectNote(d.project_note):null;if(note)root.append(note);if(media.childElementCount)root.append(media);const credit=Portfolio.projectCredits(d.media_credits);if(credit)root.append(credit);root.hidden=false;root.scrollIntoView({behavior:'smooth',block:'start'});}catch(err){handle(err);}
+ try{const d=readForm(),root=$('preview-area'),details=el('div','keyword-line'),media=el('div','media-grid');details.style.setProperty('--keyword-weight',SiteSettings.normalize(profileData||{}).keyword_weight);d.keywords.forEach(s=>details.append(el('span','keyword',s)));Portfolio.mediaGallery(media,d.links);root.replaceChildren(el('h2','',d.title),details);const lineup=d.show_lineup?Portfolio.projectLineup(d.credits):null;if(lineup)root.append(lineup);const note=d.show_project_note?Portfolio.projectNote(d.project_note):null;if(note)root.append(note);if(media.childElementCount)root.append(media);const credit=Portfolio.projectCredits(d.media_credits);if(credit)root.append(credit);root.hidden=false;root.scrollIntoView({behavior:'smooth',block:'start'});}catch(err){handle(err);}
 });
 // Fail closed: without a configured auth backend this page cannot display editing controls.
 (async()=>{const c=await config();blobAvailable=!!c?.blobConfigured;$('upload-file').disabled=$('upload-start').disabled=!c?.blobConfigured;$('upload-note').textContent=c?.blobConfigured?'파일은 공개 URL로 저장되며, 프로젝트 저장 시 반영됩니다.':'직접 업로드는 Vercel Blob 저장소 연결 후 사용할 수 있습니다. URL 추가는 지금도 가능합니다.';if(c?.adminConfigured){$('login-submit').disabled=false;try{await api('admin');authorized=true;await refresh();login.hidden=true;$('logout').hidden=false;}catch{authorized=false;}}else{$('notice').hidden=false;$('notice').textContent='관리자 인증은 아직 활성화되지 않았습니다. Google Sheets API 및 Vercel 관리자 설정 후 비밀번호로 로그인할 수 있습니다.';}})().catch(handle);
@@ -275,6 +275,7 @@ function renderProfileEditor(p){
  const fieldMap=new Map(SiteSettings.fields.map(f=>[f[0],f]));
  const groups=[
   [homePanel,'프로젝트 목록',['project_alignment','archive_font','page_gutter','show_archive_client','section_order','show_work','show_additional','show_music'],false],
+  [homePanel,'프로젝트 상세 디자인',['keyword_weight'],false],
   [homePanel,'고급 디자인 설정',['section_column','project_gap','section_gap','project_line_height','media_gap'],true],
   [sitePanel,'기본 설정',['site_name','footer_text','show_clock','show_color_control','nav_weight','nav_work','nav_additional','nav_music','nav_about'],false],
   [sitePanel,'검색 / 브라우저 설정',['seo_title','seo_description','favicon_url'],true],
@@ -294,6 +295,10 @@ function renderProfileEditor(p){
     const choices=type==='order'?SiteSettings.orders.map(v=>[v,v.split(',').map(key=>names[key]).join(' → ')]):type==='weight'?[[400,'Regular — 400'],[500,'Medium — 500'],[600,'Semibold — 600'],[700,'Bold — 700']]:[['left','좌측 정렬'],['center','가운데 정렬'],['right','우측 정렬'],['alternate','좌우 교차 정렬']];
     for(const [v,n] of choices){const option=el('option','',n);option.value=v;select.append(option);}select.value=normalized[k];siteInputs[k]=select;wrap.append(select);box.append(wrap);
    }else{const f=field(label,normalized[k],type==='textarea');if(type==='number'){f.input.type='number';f.input.min=min;f.input.max=max;f.input.step=k==='page_gutter'?'.5':'1';}siteInputs[k]=f.input;box.append(f.wrap);}
+  }
+  if(keys.includes('keyword_weight')){
+   const sample=el('div','keyword-line'),tags=rows.find(p=>p.published&&p.keywords?.length)?.keywords.slice(0,3)||['Creative Concept Development','Live Production'];
+   tags.forEach(tag=>sample.append(el('span','keyword',tag)));const update=()=>sample.style.setProperty('--keyword-weight',SiteSettings.normalize({keyword_weight:siteInputs.keyword_weight.value}).keyword_weight);siteInputs.keyword_weight.addEventListener('change',update);update();box.append(sample);
   }
   if(title==='프로젝트 목록')toggle(box,'show_project_period','프로젝트 기간 공개 (전체)',p.show_project_period===true,visibility);
   addGroup(parent,title,box,advanced);

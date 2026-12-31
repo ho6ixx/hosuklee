@@ -9,7 +9,7 @@
 
 /* Visual-first project spreads */
 .detail-head{margin-bottom:18px;padding-bottom:25px}.detail-head h1{font-size:clamp(38px,5.7vw,86px);line-height:1.02}
-.keyword-line{display:flex;flex-wrap:wrap;gap:8px 0;font-size:clamp(13px,1.3vw,17px);line-height:1.45;width:100%;max-width:none;margin:0 0 14px}
+.keyword-line{display:flex;flex-wrap:wrap;gap:8px 0;font-weight:var(--keyword-weight,500);font-size:clamp(13px,1.3vw,17px);line-height:1.45;width:100%;max-width:none;margin:0 0 14px}
 .keyword{display:inline-flex;align-items:center}.keyword:not(:last-child)::after{content:"/";color:var(--muted);margin:0 13px}
 .detail-credits{font-size:14px;color:var(--muted);margin-bottom:20px}
 .visual-section{border:0;margin-top:38px;padding:0}.visual-grid{gap:30px 20px}.visual-grid .media-card{border:0;background:transparent;min-width:0}
