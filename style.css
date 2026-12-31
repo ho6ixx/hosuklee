@@ -92,7 +92,8 @@ html{scroll-padding-top:var(--header-height)}
 .cover-preview{display:block;width:min(220px,100%);max-height:150px;object-fit:contain;object-position:left}
 .media-cover{display:block}
 .link-cover-image{display:block;width:100%;max-height:85vh;object-fit:contain}
-.media-cover:hover,.media-cover:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.media-cover:hover{outline:none}
+.media-cover:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
 @media(max-width:750px){.cover-upload-row{grid-template-columns:1fr}}
 
 /* Allow Instagram to display its media and interface without a fixed-ratio clip. */
