@@ -325,15 +325,16 @@ function renderProfileEditor(p){
  addGroup(aboutPanel,'전문 분야 / 툴 / 언어',extra,true);
  const experience=el('fieldset'),jobs=el('div');experience.append(el('legend','','경력'),jobs);
  function jobRow(job={}){
-   const row=el('div','profile-edit-row');const name=field('회사',job.name||''),period=field('재직 기간 (현재 재직 중이면 Present)',job.period||''),roles=el('div');
-   row.append(name.wrap,period.wrap,roles);
+   const row=el('div','profile-edit-row');const name=field('회사',job.name||''),period=field('재직 기간 (현재 재직 중이면 Present)',job.period||''),location=field('지역 (선택, 쉼표로 구분)',job.location||''),roles=el('div');
+   location.input.placeholder='Seoul, Tokyo, Bangkok';location.input.maxLength=200;
+   row.append(name.wrap,period.wrap,location.wrap,roles);
    function roleRow(role={}){
      const box=el('div','profile-role-edit'),title=field('직함',role.title||''),rp=field('기간 (선택)',role.period||''),bullets=field('업무 (줄마다 하나)',(role.bullets||[]).join('\n'),true);
      box.append(title.wrap,rp.wrap,bullets.wrap,action('직함 삭제',()=>box.remove()));
      box.read=()=>({title:title.input.value.trim(),period:rp.input.value.trim(),bullets:lines(bullets.input.value)});roles.append(box);
    }
    (job.roles||[]).forEach(roleRow);row.append(action('+ 직함 추가',()=>roleRow()),action('회사 삭제',()=>row.remove()));
-   row.read=()=>({name:name.input.value.trim(),period:period.input.value.trim(),roles:Array.from(roles.children).map(r=>r.read())});jobs.append(row);
+   row.read=()=>({name:name.input.value.trim(),period:period.input.value.trim(),location:location.input.value.trim(),roles:Array.from(roles.children).map(r=>r.read())});jobs.append(row);
  }
  (p.experience||[]).forEach(jobRow);experience.append(action('+ 경력 추가',()=>jobRow()));addGroup(aboutPanel,'경력 편집 ('+(p.experience||[]).length+')',experience,true);
  const education=el('fieldset'),schools=el('div');education.append(el('legend','','학력'),schools);

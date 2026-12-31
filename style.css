@@ -346,3 +346,7 @@ html[data-identical-colors] .theme-control .theme-toggle{--bg:#ffffff;--ink:#222
 @container(max-width:480px){
   .public-page .visual-grid .spotify-card .embed.spotify{height:152px}
 }
+
+/* Constrain portrait images by their intrinsic aspect ratio instead of letterboxing inside a wider frame. */
+.public-page .visual-grid:not(.grid-twelve) img.media-asset,.public-page .media-dialog img.media-asset{width:min(100%,calc((85vh - 2px) * var(--image-ratio,1000) + 2px));margin-inline:auto}
+.admin .preview .media-grid:not(.grid-twelve) img.media-asset{width:min(100%,calc(85vh * var(--image-ratio,1000)));margin-inline:auto}

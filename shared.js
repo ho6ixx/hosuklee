@@ -100,7 +100,7 @@ const Portfolio = (() => {
       else frame.allow='fullscreen; encrypted-media; picture-in-picture';frame.allowFullscreen=true;body.append(frame);return body;
     }
     const asset=el(type==='image'?'img':'video','media-asset');asset.src=item.url;asset.referrerPolicy='no-referrer';
-    if(type==='image'){asset.alt=item.label||'';asset.loading='lazy';asset.decoding='async';}
+    if(type==='image'){asset.alt=item.label||'';asset.loading='lazy';asset.decoding='async';const measure=()=>{if(asset.naturalWidth&&asset.naturalHeight)asset.style.setProperty('--image-ratio',String(asset.naturalWidth/asset.naturalHeight));};asset.addEventListener('load',measure);measure();}
     else{asset.controls=true;asset.playsInline=true;asset.preload='metadata';}
     asset.addEventListener('error',()=>asset.classList.add('media-unavailable'));return asset;
   }
